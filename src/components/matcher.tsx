@@ -5,16 +5,8 @@ import Link from "next/link";
 import { ArrowRightIcon, ChevronDownIcon, CircleAlertIcon, SparklesIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Choices, CountryPicker, PickSelect, Question } from "@/components/choice-chips";
 import { StatusBadge } from "@/components/status-badge";
-import { TARGET_COUNTRIES } from "@/data/countries";
 import { NATIONALITY_OPTIONS } from "@/data/nationalities";
 import type { Scholarship } from "@/data/scholarships";
 import { SUBJECTS } from "@/data/subjects";
@@ -36,16 +28,6 @@ import { scholarshipPath } from "@/lib/site";
 import { getStatus } from "@/lib/status";
 import { cn } from "@/lib/utils";
 
-const POPULAR_COUNTRIES: string[] = [
-  "United Kingdom",
-  "United States",
-  "Canada",
-  "Germany",
-  "Netherlands",
-  "France",
-  "Ireland",
-  "China",
-];
 /** Open matches shown before "Show all N". */
 const FIRST_MATCHES = 10;
 
@@ -107,21 +89,6 @@ export function Matcher({ scholarships, aiEnabled }: { scholarships: Scholarship
     if (n === aiRequest.current) setAi({ status: "done", picks });
   };
 
-  // Popular destinations first; the rest behind "More countries". A country
-  // picked from the long list stays visible (and ticked) when it's folded away.
-  const [moreCountries, setMoreCountries] = useState(false);
-  const visibleCountries = moreCountries
-    ? [...POPULAR_COUNTRIES, ...TARGET_COUNTRIES.filter((c) => !POPULAR_COUNTRIES.includes(c))]
-    : [...POPULAR_COUNTRIES, ...answers.targetCountries.filter((c) => !POPULAR_COUNTRIES.includes(c))];
-  const hiddenCount = TARGET_COUNTRIES.length - visibleCountries.length;
-
-  const toggleCountry = (c: string) =>
-    set(
-      "targetCountries",
-      answers.targetCountries.includes(c)
-        ? answers.targetCountries.filter((x) => x !== c)
-        : [...answers.targetCountries, c],
-    );
 
   return (
     <>
@@ -178,41 +145,11 @@ export function Matcher({ scholarships, aiEnabled }: { scholarships: Scholarship
           onChange={(v) => set("workYears", v)}
         />
 
-        <fieldset>
-          <legend className="text-[15px] font-medium">Where would you like to study?</legend>
-          <p className="mt-1 text-[13px] text-muted-foreground">Pick as many as you like.</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Chip
-              type="checkbox"
-              name="anywhere"
-              checked={answers.targetCountries.length === 0}
-              onChange={() => set("targetCountries", [])}
-              label="Anywhere"
-            />
-            {visibleCountries.map((c) => (
-              <Chip
-                key={c}
-                type="checkbox"
-                name="targetCountries"
-                checked={answers.targetCountries.includes(c)}
-                onChange={() => toggleCountry(c)}
-                label={c}
-              />
-            ))}
-          </div>
-          <button
-            type="button"
-            aria-expanded={moreCountries}
-            onClick={() => setMoreCountries((v) => !v)}
-            className="mt-2 flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:underline"
-          >
-            {moreCountries ? "Fewer countries" : `More countries (${hiddenCount})`}
-            <ChevronDownIcon
-              className={cn("size-4 transition-transform duration-150", moreCountries && "rotate-180")}
-              strokeWidth={2}
-            />
-          </button>
-        </fieldset>
+        <CountryPicker
+          legend="Where would you like to study?"
+          value={answers.targetCountries}
+          onChange={(v) => set("targetCountries", v)}
+        />
 
         <Button type="submit" size="lg" className="w-full sm:w-auto sm:self-start">
           Show my matches
@@ -392,99 +329,5 @@ function MatchList({ matches, now }: { matches: Match[]; now: Date }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-function Question({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-2.5">
-      <span className="text-[15px] font-medium">{label}</span>
-      {children}
-    </div>
-  );
-}
-
-function PickSelect({
-  label,
-  value,
-  onChange,
-  options,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  options: { value: string; label: string }[];
-}) {
-  return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger aria-label={label} className="h-11 text-base sm:h-10 sm:text-sm">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectGroup>
-          {options.map((o) => (
-            <SelectItem key={o.value} value={o.value}>
-              {o.label}
-            </SelectItem>
-          ))}
-        </SelectGroup>
-      </SelectContent>
-    </Select>
-  );
-}
-
-function Choices<T extends string | number>({
-  legend,
-  name,
-  options,
-  value,
-  onChange,
-}: {
-  legend: string;
-  name: string;
-  options: { value: T; label: string }[];
-  value: T;
-  onChange: (v: T) => void;
-}) {
-  return (
-    <fieldset>
-      <legend className="text-[15px] font-medium">{legend}</legend>
-      <div className="mt-2.5 flex flex-wrap gap-2">
-        {options.map((o) => (
-          <Chip
-            key={String(o.value)}
-            type="radio"
-            name={name}
-            checked={value === o.value}
-            onChange={() => onChange(o.value)}
-            label={o.label}
-          />
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
-/** A real radio/checkbox (keyboard and screen readers work as normal), drawn as a chip. */
-function Chip({
-  type,
-  name,
-  checked,
-  onChange,
-  label,
-}: {
-  type: "radio" | "checkbox";
-  name: string;
-  checked: boolean;
-  onChange: () => void;
-  label: string;
-}) {
-  return (
-    <label className="relative">
-      <input type={type} name={name} checked={checked} onChange={onChange} className="peer sr-only" />
-      <span className="flex h-11 cursor-pointer select-none items-center whitespace-nowrap rounded-full bg-background px-4 text-sm shadow-[0_0_0_1px_var(--input)] transition-[background-color,color,box-shadow,scale] duration-150 active:scale-[0.96] peer-checked:bg-primary peer-checked:font-medium peer-checked:text-primary-foreground peer-checked:shadow-none peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring">
-        {label}
-      </span>
-    </label>
   );
 }

@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { CircleUserRoundIcon } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
+import { authEnabled } from "@/lib/auth";
 
 export function SiteHeader() {
   return (
@@ -23,6 +26,16 @@ export function SiteHeader() {
           <Button asChild variant="outline" size="sm">
             <Link href="/#reminders">Get reminders</Link>
           </Button>
+          {/* A plain link (no session read), so every page stays static and fast. /account handles sign-in. */}
+          {authEnabled() && (
+            <Link
+              href="/account"
+              aria-label="Your account"
+              className="ml-1 flex size-10 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
+            >
+              <CircleUserRoundIcon className="size-[22px]" strokeWidth={1.5} />
+            </Link>
+          )}
         </nav>
       </div>
     </header>
