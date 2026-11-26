@@ -62,16 +62,9 @@ UI primitives live in `src/components/ui` and follow standard shadcn source. On 
 
 ## Roadmap and prompts for the next phases
 
-### Phase 2: Matcher bot
-> Add a "Match me" flow. The user describes themselves (nationality, degree, class of degree, field, years of work experience, target level and countries). Rank every non-closed scholarship from `scholarships.ts` with a one-line reason for each match and a list of anything that disqualifies them. Start with a rule-based scorer, then add an AI ranking step behind an API route using the Anthropic API (key in `ANTHROPIC_API_KEY`). Help me plan it first.
+### Phase 2: free full launch (target 11 Dec 2026)
+The full plan and build order are in `CLAUDE.md`, which Claude Code reads automatically. To start, open Claude Code in this folder and say:
+> We're starting Phase 2 of Ọ̀nà. Read CLAUDE.md, then help me plan step 1 (Neon + Drizzle database) before writing code.
 
-### Phase 3: Daily refresh (Neon + Drizzle)
-> I want this to check each scholarship's official page every day and flag new rounds, changed deadlines, and closed calls. Help me plan this feature out.
->
-> Let's use Neon CLI to start a database, and use Drizzle as the ORM for the scholarships. Add a Vercel Cron job that runs the check daily and records `last_checked` per scholarship.
-
-### Phase 4: Deadline alerts
-> Add a Telegram bot (and later WhatsApp) where students can subscribe to a scholarship or a filter (e.g. "UK master's") and get reminders 30, 7 and 1 day before deadlines.
-
-### Phase 5: Launch video
+### Phase 3: Launch video
 Use the "Launch Video Concept and Story" prompt from the course doc as it is.
