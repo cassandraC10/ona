@@ -2,6 +2,7 @@ import {
   boolean,
   date,
   index,
+  integer,
   jsonb,
   pgEnum,
   pgTable,
@@ -92,6 +93,12 @@ export const reminderSignups = pgTable(
   },
   (t) => [index("reminder_signups_email_idx").on(t.email)],
 );
+
+/** One row per day (UTC): how many AI ranking calls were made, for the daily cap. */
+export const aiUsage = pgTable("ai_usage", {
+  day: date("day").primaryKey(),
+  calls: integer("calls").notNull().default(0),
+});
 
 export type ScholarshipRow = typeof scholarships.$inferSelect;
 export type NewScholarshipRow = typeof scholarships.$inferInsert;

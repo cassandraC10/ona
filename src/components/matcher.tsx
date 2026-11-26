@@ -15,10 +15,11 @@ import {
 } from "@/components/ui/select";
 import { StatusBadge } from "@/components/status-badge";
 import { TARGET_COUNTRIES } from "@/data/countries";
-import { DEFAULT_NATIONALITY, NATIONALITY_OPTIONS } from "@/data/nationalities";
-import type { Level, Scholarship } from "@/data/scholarships";
+import { NATIONALITY_OPTIONS } from "@/data/nationalities";
+import type { Scholarship } from "@/data/scholarships";
 import { SUBJECTS } from "@/data/subjects";
 import { useNow } from "@/hooks/use-now";
+import type { AiPick } from "@/lib/ai-rank";
 import { track } from "@/lib/analytics";
 import {
   CURRENT_LEVELS,
@@ -29,12 +30,12 @@ import {
   type Match,
   type MatchAnswers,
 } from "@/lib/match";
+import { DEFAULT_ANSWERS, TARGET_LEVELS, WORK_YEARS, answersFrom, effectiveAnswers } from "@/lib/match-answers";
 import { loadAnswers, saveAnswers } from "@/lib/match-storage";
 import { scholarshipPath } from "@/lib/site";
 import { getStatus } from "@/lib/status";
 import { cn } from "@/lib/utils";
 
-const TARGET_LEVELS: Level[] = ["Undergraduate", "Master's", "PhD"];
 const POPULAR_COUNTRIES: string[] = [
   "United Kingdom",
   "United States",
@@ -47,74 +48,63 @@ const POPULAR_COUNTRIES: string[] = [
 ];
 /** Open matches shown before "Show all N". */
 const FIRST_MATCHES = 10;
-const WORK_YEARS = [
-  { value: 0, label: "None" },
-  { value: 1, label: "1 year" },
-  { value: 2, label: "2 years" },
-  { value: 3, label: "3 years" },
-  { value: 4, label: "4 years" },
-  { value: 5, label: "5+ years" },
-];
 
-const DEFAULTS: MatchAnswers = {
-  nationality: DEFAULT_NATIONALITY,
-  currentLevel: "bachelors",
-  degreeClass: "second-upper",
-  field: "any",
-  workYears: 0,
-  targetLevel: "Master's",
-  targetCountries: [],
-};
+type AiState = { status: "idle" | "loading" | "done"; picks: AiPick[] };
 
-/** Keep only saved values that are still valid options (old or edited storage is ignored). */
-function fromSaved(saved: Partial<MatchAnswers> | null): MatchAnswers {
-  if (!saved) return DEFAULTS;
-  const pick = <T,>(value: unknown, allowed: readonly T[], fallback: T): T =>
-    allowed.includes(value as T) ? (value as T) : fallback;
-  return {
-    nationality: pick(saved.nationality, NATIONALITY_OPTIONS, DEFAULTS.nationality),
-    currentLevel: pick(saved.currentLevel, CURRENT_LEVELS.map((c) => c.value), DEFAULTS.currentLevel),
-    degreeClass: pick(saved.degreeClass, DEGREE_CLASSES.map((c) => c.value), DEFAULTS.degreeClass),
-    field: pick(saved.field, ["any", ...SUBJECTS.map((s) => s.value)] as const, DEFAULTS.field),
-    workYears: pick(saved.workYears, WORK_YEARS.map((w) => w.value), DEFAULTS.workYears),
-    targetLevel: pick(saved.targetLevel, TARGET_LEVELS, DEFAULTS.targetLevel),
-    targetCountries: Array.isArray(saved.targetCountries)
-      ? saved.targetCountries.filter((c) => (TARGET_COUNTRIES as readonly string[]).includes(c))
-      : [],
-  };
-}
-
-export function Matcher({ scholarships }: { scholarships: Scholarship[] }) {
+export function Matcher({ scholarships, aiEnabled }: { scholarships: Scholarship[]; aiEnabled: boolean }) {
   const now = useNow();
-  const [answers, setAnswers] = useState<MatchAnswers>(DEFAULTS);
+  const [answers, setAnswers] = useState<MatchAnswers>(DEFAULT_ANSWERS);
   const [submitted, setSubmitted] = useState(false);
+  const [ai, setAi] = useState<AiState>({ status: "idle", picks: [] });
+  const aiRequest = useRef(0);
   const resultsRef = useRef<HTMLDivElement>(null);
 
   // Bring back this browser's last answers (after hydration, so server and client HTML agree).
   useEffect(() => {
     const saved = loadAnswers();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of browser storage after mount
-    if (saved) setAnswers(fromSaved(saved));
+    if (saved) setAnswers(answersFrom(saved));
   }, []);
 
-  const set = <K extends keyof MatchAnswers>(key: K, value: MatchAnswers[K]) =>
+  const set = <K extends keyof MatchAnswers>(key: K, value: MatchAnswers[K]) => {
     setAnswers((a) => ({ ...a, [key]: value }));
+    // AI picks belong to the answers they were made for; changed answers hide them until the next search.
+    aiRequest.current++;
+    setAi({ status: "idle", picks: [] });
+  };
 
   const askClass = answers.targetLevel !== "Undergraduate";
-  const effective: MatchAnswers = { ...answers, degreeClass: askClass ? answers.degreeClass : undefined };
   const result = useMemo(
-    () => (submitted ? matchScholarships(scholarships, effective, now) : null),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `effective` is derived from `answers`
+    () => (submitted ? matchScholarships(scholarships, effectiveAnswers(answers), now) : null),
     [submitted, scholarships, answers, now],
   );
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const r = matchScholarships(scholarships, effective, now);
+    const r = matchScholarships(scholarships, effectiveAnswers(answers), now);
     setSubmitted(true);
     saveAnswers(answers);
-    track("match", { level: answers.targetLevel, results: r.open.length, ai: false });
+    track("match", { level: answers.targetLevel, results: r.open.length, ai: aiEnabled && r.open.length > 1 });
     requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ block: "start" }));
+    if (aiEnabled && r.open.length > 1) void askAi(answers);
+  };
+
+  // Optional AI top picks. Off entirely (no UI, no request) unless the server has a key.
+  const askAi = async (a: MatchAnswers) => {
+    const n = ++aiRequest.current;
+    setAi({ status: "loading", picks: [] });
+    let picks: AiPick[] = [];
+    try {
+      const res = await fetch("/api/match/rank", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ answers: a }),
+      });
+      if (res.ok) picks = ((await res.json()) as { picks?: AiPick[] }).picks ?? [];
+    } catch {
+      // Network trouble: the rule-based list already stands on its own.
+    }
+    if (n === aiRequest.current) setAi({ status: "done", picks });
   };
 
   // Popular destinations first; the rest behind "More countries". A country
@@ -231,7 +221,9 @@ export function Matcher({ scholarships }: { scholarships: Scholarship[] }) {
       </form>
 
       <div ref={resultsRef} className="scroll-mt-20">
-        {result && <Results result={result} now={now} hasCountries={answers.targetCountries.length > 0} />}
+        {result && (
+          <Results result={result} now={now} hasCountries={answers.targetCountries.length > 0} ai={ai} />
+        )}
       </div>
     </>
   );
@@ -241,10 +233,12 @@ function Results({
   result,
   now,
   hasCountries,
+  ai,
 }: {
   result: ReturnType<typeof matchScholarships>;
   now: Date;
   hasCountries: boolean;
+  ai: AiState;
 }) {
   const [showOutside, setShowOutside] = useState(false);
   const [showAllOpen, setShowAllOpen] = useState(false);
@@ -267,6 +261,47 @@ function Results({
         <Button variant="outline" size="lg" className="mt-4 w-full tabular-nums" onClick={() => setShowAllOpen(true)}>
           Show all {open.length}
         </Button>
+      )}
+
+      {/* AI top picks: always after the rule-based list, and only when the AI step is on and worked. */}
+      {ai.status === "loading" && (
+        <p className="mt-8 flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
+          <SparklesIcon className="size-4 animate-pulse motion-reduce:animate-none" strokeWidth={1.75} />
+          Picking your top matches…
+        </p>
+      )}
+      {ai.status === "done" && ai.picks.length > 0 && (
+        <div className="mt-10 rounded-3xl bg-secondary/60 p-5 sm:p-6" aria-live="polite">
+          <h3 className="flex items-center gap-2 font-display text-xl font-medium">
+            <SparklesIcon className="size-5 text-primary" strokeWidth={1.75} />
+            AI&apos;s top picks for you
+          </h3>
+          <p className="mt-1.5 text-[13px] text-muted-foreground text-pretty">
+            Chosen by AI from your matches above. Each reason is quoted from the scholarship&apos;s own details.
+          </p>
+          <ol className="mt-4 flex flex-col gap-3">
+            {ai.picks.map((p, i) => (
+              <li key={p.id} className="flex gap-3">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-card font-mono text-xs tabular-nums">
+                  {i + 1}
+                </span>
+                <div className="min-w-0">
+                  <Link
+                    href={scholarshipPath(p.id)}
+                    className="font-medium underline-offset-4 outline-none hover:underline focus-visible:underline"
+                  >
+                    {p.name}
+                  </Link>
+                  {p.facts.map((f) => (
+                    <p key={f} className="mt-0.5 text-[13px] leading-relaxed text-muted-foreground">
+                      {f}
+                    </p>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
       )}
 
       {hasCountries && outsideCountries.length > 0 && (
@@ -319,7 +354,9 @@ function Results({
 
       <p className="mt-10 flex items-start gap-2 text-[13px] text-muted-foreground">
         <SparklesIcon className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.75} />
-        Your answers stay on this phone. Nothing is sent to Ọ̀nà.
+        {ai.status === "idle"
+          ? "Your answers are saved on this phone only."
+          : "Your answers are saved on this phone. For the AI picks they're sent once, with no name or contact details, to our AI provider."}
       </p>
     </section>
   );

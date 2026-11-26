@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Matcher } from "@/components/matcher";
+import { aiRankingEnabled } from "@/lib/ai-rank-server";
 import { getScholarships } from "@/lib/scholarships";
 
 export const metadata: Metadata = {
@@ -27,7 +28,7 @@ export default async function MatchPage() {
             A few quick questions, no account needed. Matches use only what each official page says, and anything we
             can&apos;t check for you is marked so you can confirm it.
           </p>
-          <Matcher scholarships={scholarships} />
+          <Matcher scholarships={scholarships} aiEnabled={aiRankingEnabled()} />
         </div>
       </main>
       <SiteFooter />

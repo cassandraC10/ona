@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test --experimental-strip-types tests/status.test.ts tests/subjects.test.ts tests/db-mappers.test.ts tests/related.test.ts tests/eligibility.test.ts tests/match.test.ts",
+    "test": "node --test --experimental-strip-types tests/status.test.ts tests/subjects.test.ts tests/db-mappers.test.ts tests/related.test.ts tests/eligibility.test.ts tests/match.test.ts tests/ai-rank.test.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
@@ -15,6 +15,7 @@
     "db:check": "node scripts/db-check.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.8.0",
     "@fontsource-variable/fraunces": "^5.3.0",
     "@fontsource/noto-serif": "^5.3.0",
     "@neondatabase/serverless": "^1.2.1",
