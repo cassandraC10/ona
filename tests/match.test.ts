@@ -35,6 +35,13 @@ test("closed scholarships that fit go to Plan ahead, never to the open list", ()
   assert.ok(r.planAhead.length > 0);
 });
 
+test("Plan ahead only lists closed scholarships that have a next round (Sussex has none)", () => {
+  const r = run({});
+  for (const m of r.planAhead) assert.ok(m.s.nextRound, m.s.id);
+  const sussex = r.ruledOut.find((x) => x.s.id === "sussex-chancellors");
+  assert.deepEqual(sussex?.reasons, ["Closed, and no next round has been announced"]);
+});
+
 test("level: a PhD-only scholarship is ruled out for a master's", () => {
   const { reasons } = assess(get("commonwealth-phd"), base);
   assert.ok(reasons.some((x) => x.includes("PhD")));

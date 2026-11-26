@@ -1,6 +1,15 @@
-import { SparklesIcon } from "lucide-react";
+import Link from "next/link";
+import { ArrowRightIcon, CheckIcon, SparklesIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+
+const POINTS = [
+  "A few quick questions, no account",
+  "Ruled out only by what official pages say",
+  "Anything we can't check is marked for you",
+  "Closed ones you fit, so you can plan ahead",
+];
 
 export function MatcherTeaser() {
   return (
@@ -12,32 +21,30 @@ export function MatcherTeaser() {
             <div>
               <Badge className="bg-primary-foreground/15 text-primary-foreground">
                 <SparklesIcon strokeWidth={2} />
-                Coming next
+                New
               </Badge>
-              <h2 className="mt-4 font-display text-3xl font-medium leading-tight tracking-[-0.02em] sm:text-4xl">
-                Tell <span className="font-wordmark">Ọ̀nà</span> about you. Get the scholarships you can actually win.
+              <h2 className="mt-4 font-display text-3xl font-medium leading-tight tracking-[-0.02em] text-balance sm:text-4xl">
+                Tell <span className="font-wordmark">Ọ̀nà</span> about you. See the scholarships you can actually apply to.
               </h2>
-              <p className="mt-4 max-w-md text-primary-foreground/75">
-                The matcher will read your degree, grade, field and goals, then rank every open
-                scholarship with a clear reason why it fits.
+              <p className="mt-4 max-w-md text-primary-foreground/75 text-pretty">
+                Your nationality, degree, field and goals, matched against every scholarship on the board, with a
+                reason for each.
               </p>
+              <Button asChild size="lg" variant="secondary" className="mt-7">
+                <Link href="/match">
+                  Match me
+                  <ArrowRightIcon strokeWidth={2} />
+                </Link>
+              </Button>
             </div>
-            <div className="rounded-3xl bg-primary-foreground/10 p-5 font-mono text-[13px] leading-relaxed shadow-[0_0_0_1px_oklch(1_0_0/0.12)]">
-              <p className="text-primary-foreground/60">you →</p>
-              <p className="mt-1">
-                Nigerian, BSc Economics, 2:1, 3 yrs work experience. Want a funded MSc in the UK or Europe.
-              </p>
-              <p className="mt-4 text-primary-foreground/60">
-                <span className="font-wordmark">ọ̀nà</span> →
-              </p>
-              <p className="mt-1">
-                1. Commonwealth Shared: closes in days, fits development economics
-                <br />
-                2. SI Global Professionals: your work experience qualifies
-                <br />
-                3. Erasmus Mundus GLODEP: …
-              </p>
-            </div>
+            <ul className="flex flex-col gap-3 rounded-3xl bg-primary-foreground/10 p-5 text-[15px] shadow-[0_0_0_1px_oklch(1_0_0/0.12)]">
+              {POINTS.map((p) => (
+                <li key={p} className="flex gap-2.5">
+                  <CheckIcon className="mt-1 size-4 shrink-0" strokeWidth={2} />
+                  {p}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>

@@ -17,6 +17,9 @@ export function SiteHeader() {
           <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
             <Link href="/#board">Board</Link>
           </Button>
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/match">Match me</Link>
+          </Button>
           <Button asChild variant="outline" size="sm">
             <Link href="/#reminders">Get reminders</Link>
           </Button>

@@ -204,9 +204,15 @@ export function matchScholarships(all: Scholarship[], a: MatchAnswers, now: Date
       result.ruledOut.push({ s, reasons });
       continue;
     }
+    const closed = getStatus(s, now) === "closed";
+    // "Plan ahead" promises a next round, so only closed ones that have one go there.
+    if (closed && !s.nextRound) {
+      result.ruledOut.push({ s, reasons: ["Closed, and no next round has been announced"] });
+      continue;
+    }
     const m: Match = { s, reason: reasonLine(s, a, now), checks, score: score(s, a) };
     if (countryMiss) result.outsideCountries.push(m);
-    else if (getStatus(s, now) === "closed") result.planAhead.push(m);
+    else if (closed) result.planAhead.push(m);
     else result.open.push(m);
   }
   const best = (x: Match, y: Match) => y.score - x.score || urgency(x.s, now) - urgency(y.s, now);

@@ -8,6 +8,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const scholarships = await getScholarships();
   return [
     { url: SITE_URL, changeFrequency: "daily", priority: 1 },
+    { url: `${SITE_URL}/match`, changeFrequency: "weekly", priority: 0.9 },
     ...scholarships.map((s) => ({
       url: `${SITE_URL}${scholarshipPath(s.id)}`,
       lastModified: checkedOn(s),
