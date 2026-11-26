@@ -16,10 +16,11 @@
 - Tests use Node's built-in runner (`npm test`). Data files import each other with `.ts` extensions so Node can run them.
 
 ## Data rules (most important)
-- Scholarships live in `src/data/` (`scholarships.ts` plus `batch-2.ts` and `batch-3.ts`). Field-of-study tags are in `subjects.ts`, and every id must be tagged (a test checks this).
+- **The live data is the Neon database.** Skye edits it in `/admin`. The TS files in `src/data/` (`scholarships.ts`, `batch-2.ts`, `batch-3.ts`, plus `subjects.ts`, `requirements.ts`, `eligibility-rules.ts`, `countries.ts`) are the seed: `db:seed` only adds missing rows and fills empty columns. Once something is edited in /admin, `db:check` will show it as different. That's expected; don't "fix" it by overwriting.
 - **Only add dates you have confirmed on the provider's official page.** If the new round isn't published, set `deadlineKind: "expected"` and say so in `deadlineNote`. Never show an unconfirmed round as open.
+- **Never invent eligibility rules.** Every matcher rule quotes an eligibility line word for word (`eligibility-rules.ts`, checked by `tests/eligibility.test.ts`; the /admin form enforces the same). Requirements lists only contain what the official page names.
 - Status logic is in `src/lib/status.ts`. It uses calendar days in Africa/Lagos, and its tests are in `tests/status.test.ts`.
-- `VERIFIED_AT` is the date the data was last checked.
+- `last_checked` per scholarship is the date it was last checked; the footer shows the newest one.
 
 ## Design
 - Calm and editorial. Fraunces for display headings, Geist for UI, and Noto Serif only for the Ọ̀nà wordmark (it renders the tone marks properly).
@@ -27,18 +28,21 @@
 - Use the `make-interfaces-feel-better` skill for UI polish and the `shadcn` skill for components.
 - Mobile first. Most users are on Android phones with slow data.
 
-## Phase 2: free full launch, target 11 Dec 2026
-Build in this order. Ship each step behind the existing UI without breaking the board.
-1. **Database. Done (Nov 2026).** Neon Postgres with Drizzle (`src/db/`, migrations in `drizzle/`). Pages read through the cached functions in `src/lib/scholarships.ts` (tag `scholarships`). The TS files in `src/data/` stay the seed source.
-   - `npm run db:migrate` applies migrations, `npm run db:seed` adds missing scholarships only, and `npm run db:check` compares the database with the TS files (read-only).
-   - **Never run `db:seed -- --force` without asking Skye.** It overwrites database rows. Use `--only <id>` to limit it, and run `db:check` first.
-   - Production builds fail without `DATABASE_URL`, so old TS data is never served by accident.
-2. **Matcher (no account needed).** A short "Match me" flow: nationality, current level and class of degree, field, years of work experience, target level and target countries. Rank every published scholarship that isn't closed, using hard rules taken only from our data. Give each match a one-line reason built from the scholarship's own fields, and list any disqualifiers. **Never invent eligibility rules that aren't in our data.** The AI ranking step (Claude Haiku 5.5) is on only when `ANTHROPIC_API_KEY` is set, and the rule-based result always shows first. Track a `match` Umami event.
-3. **Telegram bot** (@ona_scholarships_bot, `TELEGRAM_BOT_TOKEN`). A webhook route, plus a "Get Telegram reminders" button on each scholarship page linking to `t.me/ona_scholarships_bot?start=<id>`. Commands `/start`, `/subscribe` (a scholarship or a filter like "UK master's"), `/list` and `/stop`. Reminders 30, 7 and 1 days before, plus a Monday digest, from a Netlify scheduled function. Chat ids are stored in the database.
-4. **Sign-in.** Better Auth (exact version pinned), Google only for now. Profile: level, field, country and target countries (countries, not regions), plus "Delete my account". Prefill the profile from the matcher if the person used it. **Parked:** the email magic link and Resend, until there's a verified domain.
-5. **Admin screen.** Only for emails in `ADMIN_EMAILS`. Add, edit, publish/unpublish, set `last_checked`, and refresh the `scholarships` cache tag on save.
-6. **Daily source check.** A Netlify scheduled function fetches each official link and flags changed dates or dead links in the admin screen. Never auto-publish a change. Batch the checks to stay within Netlify's function time limits.
-7. **Saved scholarships.** Signed-in users can save a scholarship and see a "My list" page.
-8. **Later:** email reminders with Resend (30/7/1 days plus the Monday digest), and importing the beta sign-ups from Netlify Forms, once a domain is verified.
+## Phase 2: free full launch, target 11 Dec 2026 (built Nov 2026)
+Each feature switches itself off when its env var is missing: no UI, no errors, no outside requests. Pages read env vars at build time, so **after adding or changing an env var in Netlify, trigger a new deploy.**
 
-Env vars Phase 2 will need (set them in Netlify, never commit them): `DATABASE_URL`, `ADMIN_EMAILS`, `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `RESEND_API_KEY`, `TELEGRAM_BOT_TOKEN`, `ANTHROPIC_API_KEY`. Keep everything free until about 1,000 users. Paid plans (₦2,500/month, ₦15,000/year via Paystack) come later, behind a switch.
+1. **Database. Done.** Neon Postgres with Drizzle (`src/db/`, migrations in `drizzle/`, 0000 to 0007). Pages read through the cached functions in `src/lib/scholarships.ts` (tag `scholarships`).
+   - `npm run db:migrate` applies migrations, `npm run db:seed` adds missing scholarships and fills empty columns only, `npm run db:check` compares the database with the TS files (read-only).
+   - **Never run `db:seed -- --force` without asking Skye.** It overwrites rows (and so undoes /admin edits). Use `--only <id>`, and run `db:check` first.
+   - Production builds fail without `DATABASE_URL`, so old TS data is never served by accident.
+2. **Matcher. Done.** `/match`, rule engine in `src/lib/match.ts` (tests in `tests/match.test.ts`). Answers stay in the browser (`src/lib/match-storage.ts`). Umami event `match`.
+   - AI top picks (Claude Haiku 5.5, `src/lib/ai-rank*.ts`, `/api/match/rank`): **off until `ANTHROPIC_API_KEY` is set.** 300 calls a day (`ai_usage`), 9-second timeout, only ids and facts from our own data.
+3. **Telegram bot. Done.** `src/lib/telegram/`, webhook `/api/telegram/webhook` (secret header derived from the token), `npm run telegram:webhook` registers it. Off until `TELEGRAM_BOT_TOKEN` is set. Reminders 30/7/1 days before confirmed deadlines plus a Monday digest, via `netlify/functions/reminders.mts` -> `/api/cron/reminders` (needs `CRON_SECRET`); `telegram_sent` stops duplicates.
+4. **Sign-in. Done.** Better Auth 1.7.21 (pinned), Google only (`src/lib/auth.ts`, `/sign-in`, `/account`). Off until `AUTH_SECRET`, `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` are set. Profile prefilled from the matcher; Delete my account cascades to everything the person owns. Pages never read the session outside a `<Suspense>`; the header icon is a plain link so pages stay static.
+   - **Parked:** the email magic link and Resend, until there's a verified domain (`RESEND_API_KEY`).
+5. **Admin screen. Done.** `/admin` for `ADMIN_EMAILS` only (everyone else gets a 404). Add, edit, publish/hide, "checked today"; saves call `updateTag("scholarships")`. New scholarships start hidden.
+6. **Daily source check. Done.** `netlify/functions/source-check.mts` runs hourly and checks 8 pages a run (`src/lib/source-check*.ts`). Flags changed dates, broken links, and pages unreachable 3 times in a row in /admin. **Flags only: it never changes a scholarship.**
+7. **Saved scholarships. Done.** Save buttons (page and pop-up) and `/my-list` (`saved_scholarships`).
+8. **Later:** email reminders with Resend (30/7/1 days plus the Monday digest) and importing the beta sign-ups from Netlify Forms into `reminder_signups`, once a domain is verified. AI picks once there's budget for `ANTHROPIC_API_KEY`.
+
+Env vars (set in Netlify and `.env.local`, never commit them): `DATABASE_URL`, `CRON_SECRET`, `TELEGRAM_BOT_TOKEN`, `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `ADMIN_EMAILS`; later `RESEND_API_KEY` and `ANTHROPIC_API_KEY`. Keep everything free until about 1,000 users. Paid plans (₦2,500/month, ₦15,000/year via Paystack) come later, behind a switch.
