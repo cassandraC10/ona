@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowUpRightIcon, SearchIcon, SearchXIcon } from "lucide-react";
+import { ArrowUpRightIcon, SearchIcon, SearchXIcon, SlidersHorizontalIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import {
   Select,
   SelectContent,
@@ -48,6 +49,7 @@ export function ScholarshipBoard({
   const [funding, setFunding] = useState<string>(ALL);
   const [status, setStatus] = useState<string>(ALL);
   const [subject, setSubject] = useState<string>(ALL);
+  const [sheetOpen, setSheetOpen] = useState(false);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -77,15 +79,78 @@ export function ScholarshipBoard({
       });
   }, [scholarships, query, level, region, funding, status, subject, now]);
 
-  const hasFilters = query || [level, region, funding, status, subject].some((v) => v !== ALL);
-  const reset = () => {
-    setQuery("");
+  const activeFilters = [subject, level, region, funding, status].filter((v) => v !== ALL).length;
+  const hasFilters = Boolean(query) || activeFilters > 0;
+  const clearFilters = () => {
     setLevel(ALL);
     setRegion(ALL);
     setFunding(ALL);
     setStatus(ALL);
     setSubject(ALL);
   };
+  const reset = () => {
+    setQuery("");
+    clearFilters();
+  };
+
+  // The five filters: selects on desktop, and the same selects inside the sheet on phones.
+  const filters: FilterSelectProps[] = [
+    {
+      label: "Field of study",
+      value: subject,
+      onChange: setSubject,
+      options: [{ value: ALL, label: "Any field" }, ...SUBJECTS.map((f) => ({ value: f.value, label: f.label }))],
+    },
+    { label: "Level", value: level, onChange: setLevel, options: withAll("Any level", levels) },
+    { label: "Region", value: region, onChange: setRegion, options: withAll("Any region", regions) },
+    {
+      label: "Funding",
+      value: funding,
+      onChange: setFunding,
+      options: [
+        { value: ALL, label: "Any funding" },
+        { value: "Full", label: "Full funding" },
+        { value: "Partial", label: "Partial funding" },
+      ],
+    },
+    {
+      label: "Status",
+      value: status,
+      onChange: setStatus,
+      options: statusFilters.map((f) => ({ value: f.value, label: f.label })),
+    },
+  ];
+
+  // Quick chips on phones. They read and write the same state as the filters,
+  // so chips, sheet and desktop selects always agree.
+  const toggle = (current: string, value: string, set: (v: string) => void) => () =>
+    set(current === value ? ALL : value);
+  const chips = [
+    { label: "Open now", pressed: status === "live", onClick: toggle(status, "live", setStatus) },
+    { label: "Closing soon", pressed: status === "closing", onClick: toggle(status, "closing", setStatus) },
+    { label: "Fully funded", pressed: funding === "Full", onClick: toggle(funding, "Full", setFunding) },
+    { label: "Master's", pressed: level === "Master's", onClick: toggle(level, "Master's", setLevel) },
+    { label: "Undergraduate", pressed: level === "Undergraduate", onClick: toggle(level, "Undergraduate", setLevel) },
+  ];
+
+  // On phones type="search" gives the keyboard a "Search" key; desktop keeps the plain field.
+  const searchField = (className?: string, phone = false) => (
+    <label className="relative min-w-0 flex-1">
+      <span className="sr-only">Search scholarships</span>
+      <SearchIcon
+        className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+        strokeWidth={1.75}
+      />
+      <Input
+        type={phone ? "search" : undefined}
+        enterKeyHint={phone ? "search" : undefined}
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder={phone ? "Search scholarships" : "Search: Germany, PhD, health…"}
+        className={cn("pl-10", className)}
+      />
+    </label>
+  );
 
   return (
     <section id="board" className="scroll-mt-20 pb-20 pt-6 sm:pb-28">
@@ -102,59 +167,91 @@ export function ScholarshipBoard({
           </p>
         </div>
 
-        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[1.5fr_repeat(5,1fr)]">
-          <label className="relative sm:col-span-2 lg:col-span-3 xl:col-span-1">
-            <span className="sr-only">Search scholarships</span>
-            <SearchIcon
-              className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-              strokeWidth={1.75}
-            />
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search: Germany, PhD, health…"
-              className="pl-10"
-            />
-          </label>
-          <Select value={subject} onValueChange={setSubject}>
-            <SelectTrigger aria-label="Field of study">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                <SelectItem value={ALL}>Any field</SelectItem>
-                {SUBJECTS.map((f) => (
-                  <SelectItem key={f.value} value={f.value}>
-                    {f.label}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-          <FilterSelect label="Level" value={level} onChange={setLevel} all="Any level" options={levels} />
-          <FilterSelect label="Region" value={region} onChange={setRegion} all="Any region" options={regions} />
-          <FilterSelect
-            label="Funding"
-            value={funding}
-            onChange={setFunding}
-            all="Any funding"
-            options={["Full", "Partial"]}
-            format={(v) => `${v} funding`}
-          />
-          <Select value={status} onValueChange={setStatus}>
-            <SelectTrigger aria-label="Status">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                {statusFilters.map((f) => (
-                  <SelectItem key={f.value} value={f.value}>
-                    {f.label}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
+        {/* Phones: search + Filters button, then quick chips. */}
+        <div className="mt-8 sm:hidden">
+          <div className="flex gap-2">
+            {/* text-base (16px) stops iOS zooming into the field on focus */}
+            {searchField("h-11 text-base", true)}
+            <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+              <SheetTrigger asChild>
+                <button
+                  type="button"
+                  className={cn(
+                    "flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium outline-none transition-[background-color,color,box-shadow,scale] duration-150 active:scale-[0.96] focus-visible:ring-[3px] focus-visible:ring-ring",
+                    activeFilters > 0
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-card text-foreground shadow-[0_0_0_1px_var(--input)]",
+                  )}
+                >
+                  <SlidersHorizontalIcon className="size-4" strokeWidth={2} />
+                  Filters
+                  {activeFilters > 0 && <span className="tabular-nums">· {activeFilters}</span>}
+                </button>
+              </SheetTrigger>
+              <SheetContent aria-describedby={undefined}>
+                <div className="flex items-center gap-4 py-3 pl-5 pr-16">
+                  <SheetTitle>Filters</SheetTitle>
+                  {activeFilters > 0 && (
+                    <button
+                      type="button"
+                      onClick={clearFilters}
+                      className="relative ml-auto text-sm text-muted-foreground underline underline-offset-4 outline-none transition-colors duration-150 before:absolute before:-inset-x-2 before:-inset-y-3 hover:text-foreground focus-visible:text-foreground"
+                    >
+                      Clear all
+                    </button>
+                  )}
+                </div>
+                <div className="flex flex-col gap-4 overflow-y-auto overscroll-contain px-5 pb-5 pt-1">
+                  {filters.map((f) => (
+                    <div key={f.label} className="flex flex-col gap-1.5">
+                      <span className="text-[13px] font-medium text-muted-foreground">{f.label}</span>
+                      <FilterSelect {...f} className="h-11 text-base" />
+                    </div>
+                  ))}
+                </div>
+                <div className="shrink-0 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-1px_0_var(--border)]">
+                  <SheetClose asChild>
+                    <Button size="lg" className="w-full tabular-nums">
+                      {filtered.length === 0
+                        ? "No scholarships match"
+                        : `Show ${filtered.length} scholarship${filtered.length === 1 ? "" : "s"}`}
+                    </Button>
+                  </SheetClose>
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
+
+          <div
+            role="group"
+            aria-label="Quick filters"
+            className="-mx-5 mt-3 flex snap-x snap-mandatory scroll-px-5 gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {chips.map((c) => (
+              <button
+                key={c.label}
+                type="button"
+                aria-pressed={c.pressed}
+                onClick={c.onClick}
+                className={cn(
+                  "h-11 shrink-0 snap-start whitespace-nowrap rounded-full px-4 text-sm outline-none transition-[background-color,color,box-shadow,scale] duration-150 active:scale-[0.96] focus-visible:ring-[3px] focus-visible:ring-ring",
+                  c.pressed
+                    ? "bg-primary font-medium text-primary-foreground"
+                    : "bg-card text-foreground shadow-[0_0_0_1px_var(--input)]",
+                )}
+              >
+                {c.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Tablet and desktop: same layout as before. */}
+        <div className="mt-8 hidden gap-3 sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[1.5fr_repeat(5,1fr)]">
+          <div className="flex sm:col-span-2 lg:col-span-3 xl:col-span-1">{searchField()}</div>
+          {filters.map((f) => (
+            <FilterSelect key={f.label} {...f} />
+          ))}
         </div>
 
         <div className="mt-6 overflow-hidden rounded-3xl bg-card shadow-[0_0_0_1px_var(--border),0_1px_2px_oklch(0.2_0.04_160/0.05)]">
@@ -270,32 +367,29 @@ export function ScholarshipBoard({
   );
 }
 
-function FilterSelect({
-  label,
-  value,
-  onChange,
-  all,
-  options,
-  format = (v) => v,
-}: {
+type FilterSelectProps = {
   label: string;
   value: string;
   onChange: (v: string) => void;
-  all: string;
-  options: string[];
-  format?: (v: string) => string;
-}) {
+  options: { value: string; label: string }[];
+  className?: string;
+};
+
+function withAll(all: string, options: string[]) {
+  return [{ value: ALL, label: all }, ...options.map((o) => ({ value: o, label: o }))];
+}
+
+function FilterSelect({ label, value, onChange, options, className }: FilterSelectProps) {
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger aria-label={label}>
+      <SelectTrigger aria-label={label} className={className}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
         <SelectGroup>
-          <SelectItem value={ALL}>{all}</SelectItem>
           {options.map((o) => (
-            <SelectItem key={o} value={o}>
-              {format(o)}
+            <SelectItem key={o.value} value={o.value}>
+              {o.label}
             </SelectItem>
           ))}
         </SelectGroup>

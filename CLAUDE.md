@@ -4,6 +4,10 @@
 
 Ọ̀nà (ona-bot.netlify.app) is a scholarship board for Nigerian and African students: verified deadlines, a page per scholarship, and reminders. The owner is Skye, who is a designer and not a full-time developer. Explain decisions in plain words, keep changes small and reviewable, and commit with clear messages.
 
+## Standing rules
+- **"Test on your phone" checklist.** Every push that changes something visible ends with a short checklist for Skye: what to open, what to tap, and what should happen. Write it for a phone (most users are on Android with slow data).
+- Never run `db:seed -- --force` without asking Skye first (see Phase 2, step 1).
+
 ## Stack
 - Next.js 16 (App Router, Turbopack, `cacheComponents: true`), React 19, TypeScript, Tailwind v4.
 - shadcn/ui (new-york style) on the `radix-ui` package, in `src/components/ui/`.
