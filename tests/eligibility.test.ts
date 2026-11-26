@@ -55,3 +55,20 @@ test("every target country is reachable by at least one scholarship", () => {
     [],
   );
 });
+
+test("global programmes listed by their Nigeria route never rule out other nationalities", () => {
+  const route = ["mext", "fulbright-ffsp-nigeria", "taiwan-moe-scholarship", "humphrey-fellowship"];
+  for (const id of route) {
+    const n = ELIGIBILITY_RULES[id].nationality;
+    assert.equal(n?.scope, "nigeria-route", id);
+    assert.ok(n?.via, `${id} needs "via" (whose embassy runs other rounds)`);
+  }
+  // These are Nigerian programmes, so they stay Nigerian-only.
+  for (const id of ["ptdf-overseas", "nnpc-snepco-university", "nlng-ugss"]) {
+    assert.equal(ELIGIBILITY_RULES[id].nationality?.scope, "nigerian", id);
+  }
+  // "via" only makes sense on the Nigeria route.
+  for (const [id, r] of Object.entries(ELIGIBILITY_RULES)) {
+    if (r.nationality?.via) assert.equal(r.nationality.scope, "nigeria-route", id);
+  }
+});

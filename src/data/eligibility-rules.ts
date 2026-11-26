@@ -11,6 +11,8 @@
  * - `checks` are eligibility lines we can't test from the matcher's answers
  *   (grades, age, "top 10%"). They are shown as "Check" notes, never used to
  *   rule anything out.
+ * - "nigeria-route" is not an eligibility rule: it marks a global programme
+ *   whose listing only covers Nigeria, so non-Nigerians are never ruled out.
  * - No entry here means: Nigerians qualify (every entry is checked for
  *   Nigerians), other nationalities get "Check".
  */
@@ -24,8 +26,13 @@ export type NationalityScope =
   | "african"
   /** Only some African countries (Nigeria included): other Africans should check */
   | "african-listed"
-  /** Nigerian citizens only */
-  | "nigerian";
+  /** Nigerian citizens only (Nigerian programmes such as PTDF, NNPC/SNEPCo, NLNG) */
+  | "nigerian"
+  /**
+   * A global programme; our listing describes only the Nigeria route. Nigerians
+   * qualify; anyone else gets a "Check" note pointing to their own country's round.
+   */
+  | "nigeria-route";
 
 /** Minimum class of degree, in Nigerian terms (a UK 2:1 is Second Class Upper). */
 export type MinDegreeClass = "first" | "second-upper";
@@ -33,7 +40,11 @@ export type MinDegreeClass = "first" | "second-upper";
 type Quoted = { source: string };
 
 export interface EligibilityRules {
-  nationality?: { scope: NationalityScope } & Quoted;
+  nationality?: {
+    scope: NationalityScope;
+    /** For "nigeria-route": whose embassy runs other countries' rounds */
+    via?: string;
+  } & Quoted;
   workYears?: { min: number; usually?: boolean } & Quoted;
   degreeClass?: { min: MinDegreeClass } & Quoted;
   /** Not for people who already hold a master's (or other postgraduate) degree */
@@ -54,7 +65,11 @@ export const ELIGIBILITY_RULES: Record<string, EligibilityRules> = {
     workYears: { min: 3, source: "At least 3 years' relevant experience (master's track)" },
   },
   "humphrey-fellowship": {
-    nationality: { scope: "nigerian", source: "Nigerian mid-career professional (usually 5+ years' experience)" },
+    nationality: {
+      scope: "nigeria-route",
+      via: "US embassy",
+      source: "Nigerian mid-career professional (usually 5+ years' experience)",
+    },
     workYears: { min: 5, usually: true, source: "Nigerian mid-career professional (usually 5+ years' experience)" },
   },
   "si-global-professionals": { checks: ["Proven work and leadership experience"] },
@@ -82,16 +97,26 @@ export const ELIGIBILITY_RULES: Record<string, EligibilityRules> = {
     checks: ["Unconditionally admitted to a WUR MSc (no master's degree yet preferred)"],
   },
 
-  // ───────── Nigerians only ─────────
+  // ───────── Nigerian programmes, and the Nigeria route of global ones ─────────
   mext: {
-    nationality: { scope: "nigerian", source: "Nigerian citizen applying through the Embassy in Abuja" },
+    nationality: {
+      scope: "nigeria-route",
+      via: "Japanese embassy",
+      source: "Nigerian citizen applying through the Embassy in Abuja",
+    },
     checks: ["Age and academic limits by category"],
   },
   "fulbright-ffsp-nigeria": {
-    nationality: { scope: "nigerian", source: "Nigerian citizen" },
+    nationality: { scope: "nigeria-route", via: "US embassy", source: "Nigerian citizen" },
     checks: ["At least two years into a PhD at a Nigerian university or research institute"],
   },
-  "taiwan-moe-scholarship": { nationality: { scope: "nigerian", source: "Nigerian citizen" } },
+  "taiwan-moe-scholarship": {
+    nationality: {
+      scope: "nigeria-route",
+      via: "Taiwanese embassy or representative office",
+      source: "Nigerian citizen",
+    },
+  },
   "ptdf-overseas": { nationality: { scope: "nigerian", source: "Nigerian citizen" } },
   "nnpc-snepco-university": { nationality: { scope: "nigerian", source: "Nigerian citizen with a NIN" } },
   "nlng-ugss": {
