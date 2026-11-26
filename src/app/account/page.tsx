@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { AccountForm } from "@/components/account-form";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { getCurrentUser, getProfile } from "@/lib/session";
+import { getCurrentUser, getProfile, isAdmin } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Your profile", robots: { index: false } };
 
@@ -37,5 +38,16 @@ async function Account() {
   const user = await getCurrentUser();
   if (!user) redirect("/sign-in?next=/account");
   const profile = await getProfile(user.id);
-  return <AccountForm user={user} profile={profile} />;
+  return (
+    <>
+      {isAdmin(user) && (
+        <p className="mt-6 text-sm">
+          <Link href="/admin" className="font-medium text-primary underline underline-offset-4">
+            Open the admin screen
+          </Link>
+        </p>
+      )}
+      <AccountForm user={user} profile={profile} />
+    </>
+  );
 }
