@@ -48,6 +48,10 @@ export interface Scholarship {
   howToApply: string[];
   /** Documents to submit, only where the official page lists them (see requirements.ts) */
   requirements?: string[];
+  /** Specifics for each requirement, same order; [] where the page gives none */
+  requirementDetails?: string[][];
+  /** Date the official page was read for the requirements */
+  requirementsChecked?: string;
   fields: string;
   /** Field-of-study tags (or ["any"]); set when read from the database. TS files use subjects.ts. */
   subjects?: string[];
@@ -586,7 +590,13 @@ const batch1: Scholarship[] = [
 
 export const scholarships: Scholarship[] = [...batch1, ...batch2, ...batch3].map((s) => ({
   ...s,
-  ...(REQUIREMENTS[s.id] ? { requirements: REQUIREMENTS[s.id] } : {}),
+  ...(REQUIREMENTS[s.id]
+    ? {
+        requirements: REQUIREMENTS[s.id].items.map((r) => r.text),
+        requirementDetails: REQUIREMENTS[s.id].items.map((r) => r.details ?? []),
+        requirementsChecked: REQUIREMENTS[s.id].checked,
+      }
+    : {}),
   rules: ELIGIBILITY_RULES[s.id] ?? {},
   countries: countriesFor(s.destination),
 }));

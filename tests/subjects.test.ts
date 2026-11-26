@@ -36,8 +36,13 @@ test("search matches field-of-study labels, e.g. 'arts' finds DIGICREA", async (
 test("requirements only exist for real scholarship ids and are never empty", async () => {
   const { REQUIREMENTS } = await import("../src/data/requirements.ts");
   const ids = new Set(scholarships.map((s) => s.id));
-  for (const [id, items] of Object.entries(REQUIREMENTS)) {
+  for (const [id, r] of Object.entries(REQUIREMENTS)) {
     assert.ok(ids.has(id), `requirements.ts has unknown id "${id}"`);
-    assert.ok(items.length > 0, `${id} has an empty requirements list`);
+    assert.ok(r.items.length > 0, `${id} has an empty requirements list`);
+    assert.match(r.checked, /^\d{4}-\d{2}-\d{2}$/, `${id} needs a checked date`);
+    for (const it of r.items) {
+      // An item with an empty details list would show an empty dropdown.
+      assert.ok(it.details === undefined || it.details.length > 0, `${id}: "${it.text}" has an empty details list`);
+    }
   }
 });

@@ -98,6 +98,8 @@ export function parseScholarshipForm(f: FormReader): FormResult {
   if (countries.length === 0) errors.countries = "Tick 'Anywhere' or at least one country (the matcher uses this)";
 
   const rules = parseRules(f.get("rules"), eligibility, errors);
+  const req = parseRequirements(f.get("requirements"), errors);
+  const requirementsChecked = date("requirementsChecked", "Requirements checked on", req.items.length > 0);
 
   const row = {
     id,
@@ -116,7 +118,9 @@ export function parseScholarshipForm(f: FormReader): FormResult {
     covers,
     eligibility,
     howToApply,
-    requirements: lines(f.get("requirements")).length ? lines(f.get("requirements")) : null,
+    requirements: req.items.length ? req.items : null,
+    requirementDetails: req.details,
+    requirementsChecked: req.items.length ? requirementsChecked : null,
     fields: text("fields", "Fields"),
     subjects: subjects.includes("any") ? ["any"] : subjects,
     openToNigerians: f.get("openToNigerians") === "on",
@@ -157,4 +161,36 @@ export function parseRules(raw: string | null, eligibility: string[], errors: Re
     errors.rules = `These aren't eligibility lines of this scholarship, word for word: ${missing.map((m) => `"${m}"`).join(", ")}`;
   }
   return rules;
+}
+
+/**
+ * Requirements, one per line. A line starting with "-" is a detail of the
+ * requirement above it (format, length, who signs, a different deadline).
+ */
+export function parseRequirements(
+  raw: string | null,
+  errors: Record<string, string>,
+): { items: string[]; details: string[][] } {
+  const items: string[] = [];
+  const details: string[][] = [];
+  for (const line of lines(raw)) {
+    if (line.startsWith("-")) {
+      const d = line.replace(/^-+\s*/, "");
+      if (!d) continue;
+      if (items.length === 0) {
+        errors.requirements = "A detail line (starting with -) needs a requirement above it";
+        continue;
+      }
+      details[details.length - 1].push(d);
+    } else {
+      items.push(line);
+      details.push([]);
+    }
+  }
+  return { items, details };
+}
+
+/** The textarea text for existing requirements (the reverse of parseRequirements). */
+export function requirementsToText(items: string[] | null | undefined, details: string[][] | null | undefined): string {
+  return (items ?? []).flatMap((text, i) => [text, ...(details?.[i] ?? []).map((d) => `- ${d}`)]).join("\n");
 }

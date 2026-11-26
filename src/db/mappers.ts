@@ -23,6 +23,9 @@ export function toRow(s: Scholarship): NewScholarshipRow {
     eligibility: s.eligibility,
     howToApply: s.howToApply,
     requirements: s.requirements ?? null,
+    // [] (not null) when there are none, so the seed knows this column has been filled.
+    requirementDetails: s.requirementDetails ?? [],
+    requirementsChecked: s.requirementsChecked ?? null,
     fields: s.fields,
     subjects: subjectTagsFor(s.id),
     openToNigerians: s.openToNigerians,
@@ -55,7 +58,13 @@ export function fromRow(r: ScholarshipRow): Scholarship {
     covers: r.covers,
     eligibility: r.eligibility,
     howToApply: r.howToApply,
-    ...(r.requirements?.length ? { requirements: r.requirements } : {}),
+    ...(r.requirements?.length
+      ? {
+          requirements: r.requirements,
+          requirementDetails: r.requirements.map((_, i) => r.requirementDetails?.[i] ?? []),
+          ...(r.requirementsChecked ? { requirementsChecked: r.requirementsChecked } : {}),
+        }
+      : {}),
     fields: r.fields,
     subjects: r.subjects,
     openToNigerians: r.openToNigerians,

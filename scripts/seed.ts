@@ -2,7 +2,8 @@
  * Seed the scholarships table from the TS files in src/data/.
  *
  *   npm run db:seed            adds scholarships that aren't in the database yet,
- *                              and fills in empty requirements, rules and countries
+ *                              and fills in empty columns (requirements and their
+ *                              details, rules, countries); never overwrites
  *   npm run db:seed -- --force also OVERWRITES existing rows with the TS version
  *                              (this would undo edits made in the admin screen)
  *   npm run db:seed -- --force --only <id>
@@ -61,9 +62,12 @@ const filled = force
           requirements: sql`coalesce(${scholarships.requirements}, excluded.requirements)`,
           rules: sql`coalesce(${scholarships.rules}, excluded.rules)`,
           countries: sql`coalesce(${scholarships.countries}, excluded.countries)`,
+          requirementDetails: sql`coalesce(${scholarships.requirementDetails}, excluded.requirement_details)`,
+          requirementsChecked: sql`coalesce(${scholarships.requirementsChecked}, excluded.requirements_checked)`,
         },
         setWhere: sql`(${scholarships.requirements} is null and excluded.requirements is not null)
-          or ${scholarships.rules} is null or ${scholarships.countries} is null`,
+          or ${scholarships.rules} is null or ${scholarships.countries} is null
+          or ${scholarships.requirementDetails} is null`,
       })
       .returning({ id: scholarships.id });
 const after = await db.$count(scholarships);

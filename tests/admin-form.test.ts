@@ -81,3 +81,26 @@ test("'Any subject' and 'Anywhere' win over specific ticks", () => {
   assert.deepEqual(r.row.subjects, ["any"]);
   assert.deepEqual(r.row.countries, ["anywhere"]);
 });
+
+test("requirements: '-' lines become details of the item above, and round-trip back to text", async () => {
+  const { requirementsToText } = await import("../src/lib/admin/scholarship-form.ts");
+  const text = "CV\n- Europass format\n-   One PDF, 5 MB max\nVideo presentation\nSworn statement\n- Bachelor's students only";
+  const r = parseScholarshipForm(form({ ...good, requirements: text, requirementsChecked: "2026-11-26" }));
+  assert.ok(r.ok);
+  assert.deepEqual(r.row.requirements, ["CV", "Video presentation", "Sworn statement"]);
+  assert.deepEqual(r.row.requirementDetails, [["Europass format", "One PDF, 5 MB max"], [], ["Bachelor's students only"]]);
+  assert.equal(r.row.requirementsChecked, "2026-11-26");
+  assert.equal(
+    requirementsToText(r.row.requirements, r.row.requirementDetails),
+    "CV\n- Europass format\n- One PDF, 5 MB max\nVideo presentation\nSworn statement\n- Bachelor's students only",
+  );
+});
+
+test("requirements: a detail with nothing above it, or a missing checked date, is an error", () => {
+  const orphan = parseScholarshipForm(form({ ...good, requirements: "- Europass format", requirementsChecked: "2026-11-26" }));
+  assert.ok(!orphan.ok && orphan.errors.requirements);
+  const noDate = parseScholarshipForm(form({ ...good, requirements: "CV" }));
+  assert.ok(!noDate.ok && noDate.errors.requirementsChecked);
+  const none = parseScholarshipForm(form({ ...good, requirements: "" }));
+  assert.ok(none.ok && none.row.requirements === null && none.row.requirementsChecked === null);
+});

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ANYWHERE, TARGET_COUNTRIES } from "@/data/countries";
 import { SUBJECTS } from "@/data/subjects";
 import type { ScholarshipRow } from "@/db/schema";
-import { DEADLINE_KINDS, FUNDINGS, LEVELS, REGIONS } from "@/lib/admin/scholarship-form";
+import { DEADLINE_KINDS, FUNDINGS, LEVELS, REGIONS, requirementsToText } from "@/lib/admin/scholarship-form";
 import { todayKey } from "@/lib/status";
 import { cn } from "@/lib/utils";
 
@@ -126,7 +126,27 @@ export function ScholarshipEditor({ initial }: { initial?: ScholarshipRow }) {
         <Lines name="covers" label="What it covers" value={v?.covers} error={errors.covers} />
         <Lines name="eligibility" label="Who can apply" value={v?.eligibility} error={errors.eligibility} />
         <Lines name="howToApply" label="How to apply" value={v?.howToApply} error={errors.howToApply} />
-        <Lines name="requirements" label="Requirements (only if the official page lists them)" value={v?.requirements ?? []} />
+        <Field
+          label="Requirements (only if the official page lists them)"
+          error={errors.requirements}
+          hint='One document per line. Lines starting with "-" are its details from the official page (format, length, who signs, a different deadline). No details = a plain line.'
+        >
+          <textarea
+            name="requirements"
+            defaultValue={requirementsToText(v?.requirements, v?.requirementDetails)}
+            rows={Math.max(4, (v?.requirements?.length ?? 0) * 2 + 1)}
+            className={field}
+            placeholder={"CV\n- Europass format\n- One PDF, 5 MB max\nTranscripts"}
+          />
+        </Field>
+        <Field label="Requirements checked on the official page" error={errors.requirementsChecked}>
+          <input
+            name="requirementsChecked"
+            type="date"
+            defaultValue={v?.requirementsChecked ?? todayKey(new Date())}
+            className={field}
+          />
+        </Field>
       </Group>
 
       <Group title="Matcher rules (advanced)">

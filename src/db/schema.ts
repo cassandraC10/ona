@@ -60,6 +60,10 @@ export const scholarships = pgTable(
     howToApply: text("how_to_apply").array().notNull(),
     /** Documents to submit; null where the official page doesn't list them */
     requirements: text("requirements").array(),
+    /** Specifics per requirement, same order as `requirements`; [] where the page gives none */
+    requirementDetails: jsonb("requirement_details").$type<string[][]>(),
+    /** Date the official page was read for the requirements */
+    requirementsChecked: date("requirements_checked"),
     fields: text("fields").notNull(),
     /** Field-of-study tags (values from src/data/subjects.ts), or ["any"] */
     subjects: text("subjects").array().notNull(),
