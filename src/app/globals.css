@@ -1,26 +1,115 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
+/*
+ * Ọ̀nà theme — warm paper, deep forest ink, terracotta for urgency.
+ * Light only (per the MVP brief: no dark mode).
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --radius: 0.75rem;
+
+  --background: oklch(0.975 0.012 85);
+  --foreground: oklch(0.23 0.03 160);
+
+  --card: oklch(0.992 0.006 85);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.995 0.004 85);
+  --popover-foreground: var(--foreground);
+
+  --primary: oklch(0.38 0.075 162);
+  --primary-foreground: oklch(0.98 0.01 85);
+
+  --secondary: oklch(0.935 0.02 120);
+  --secondary-foreground: oklch(0.3 0.05 160);
+
+  --muted: oklch(0.945 0.014 85);
+  --muted-foreground: oklch(0.48 0.025 150);
+
+  --accent: oklch(0.93 0.03 70);
+  --accent-foreground: oklch(0.3 0.05 160);
+
+  /* urgency / closing soon */
+  --urgent: oklch(0.6 0.15 42);
+  --urgent-foreground: oklch(0.99 0.01 85);
+  --urgent-soft: oklch(0.94 0.04 50);
+
+  --destructive: oklch(0.55 0.2 27);
+  --border: oklch(0.89 0.018 85);
+  --input: oklch(0.87 0.02 85);
+  --ring: oklch(0.38 0.075 162 / 0.45);
 }
 
 @theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: "Fraunces Variable", ui-serif, Georgia, serif;
+  /* Noto Serif positions Yoruba tone marks correctly (Ọ̀nà) */
+  --font-wordmark: "Noto Serif", ui-serif, Georgia, serif;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-urgent: var(--urgent);
+  --color-urgent-foreground: var(--urgent-foreground);
+  --color-urgent-soft: var(--urgent-soft);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+
+  --animate-marquee: marquee var(--marquee-duration, 60s) linear infinite;
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: oklch(0.38 0.075 162 / 0.18);
+  }
+}
+
+/* Subtle paper grain behind the hero */
+.paper-grain {
+  background-image:
+    radial-gradient(oklch(0.38 0.075 162 / 0.06) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-marquee { animation: none; }
 }

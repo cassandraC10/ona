@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ọ̀nà: the way to funded study
 
-## Getting Started
+A scholarship board for Nigerian and African students. Every deadline is checked against the provider's official page.
+Sister project to **Signal** (kasjob-ai.vercel.app).
 
-First, run the development server:
+**Stack:** Next.js 16 · TypeScript · Tailwind CSS v4 · shadcn/ui (new-york, Radix) · Vercel
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## What's in the MVP
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Hero:** live counts (accepting applications / closing in 30 days / fully funded)
+- **Closing soonest carousel:** scrolls horizontally, pauses on hover/focus, sorted by urgency
+- **The board:** table of all 15 scholarships, with search plus filters for level, region, funding and status
+- **Modal:** click any row or card; **Esc** closes it. Shows covers, eligibility, how to apply, deadline note and official link
+- **Live status:** computed from today's date (Closing soon ≤ 30 days / Open / Opening soon / Varies / Closed)
+- No auth, no apply flow, no dark mode (per the brief)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Data
 
-## Learn More
+`src/data/scholarships.ts` holds 15 scholarships, 5 each for UK / Europe / Rest of world. `VERIFIED_AT` stamps the date they were checked.
+`deadlineKind` keeps the UI honest:
 
-To learn more about Next.js, take a look at the following resources:
+| kind | meaning |
+|---|---|
+| `fixed` | one published closing date |
+| `varies` | each course or partner sets its own date (we show the earliest known one) |
+| `expected` | next round not published yet, so the date is the usual window and is never shown as "Open" |
+| `closed` | round closed; `nextRound` says when it usually reopens |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+To add a scholarship, copy an entry, fill it from the **official** page, and bump `VERIFIED_AT`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Skills installed (from the course guideline)
 
-## Deploy on Vercel
+- `shadcn/ui`: `.agents/skills/shadcn`
+- `make-interfaces-feel-better`: `.agents/skills/make-interfaces-feel-better`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+UI primitives live in `src/components/ui` and follow standard shadcn source. On your own machine, `npx shadcn@latest add <component>` works with `components.json`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## Roadmap and prompts for the next phases
+
+### Phase 2: Matcher bot
+> Add a "Match me" flow. The user describes themselves (nationality, degree, class of degree, field, years of work experience, target level and countries). Rank every non-closed scholarship from `scholarships.ts` with a one-line reason for each match and a list of anything that disqualifies them. Start with a rule-based scorer, then add an AI ranking step behind an API route using the Anthropic API (key in `ANTHROPIC_API_KEY`). Help me plan it first.
+
+### Phase 3: Daily refresh (Neon + Drizzle)
+> I want this to check each scholarship's official page every day and flag new rounds, changed deadlines, and closed calls. Help me plan this feature out.
+>
+> Let's use Neon CLI to start a database, and use Drizzle as the ORM for the scholarships. Add a Vercel Cron job that runs the check daily and records `last_checked` per scholarship.
+
+### Phase 4: Deadline alerts
+> Add a Telegram bot (and later WhatsApp) where students can subscribe to a scholarship or a filter (e.g. "UK master's") and get reminders 30, 7 and 1 day before deadlines.
+
+### Phase 5: Launch video
+Use the "Launch Video Concept and Story" prompt from the course doc as it is.
