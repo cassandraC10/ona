@@ -29,12 +29,12 @@ Build in this order. Ship each step behind the existing UI without breaking the 
    - `npm run db:migrate` applies migrations, `npm run db:seed` adds missing scholarships only, and `npm run db:check` compares the database with the TS files (read-only).
    - **Never run `db:seed -- --force` without asking Skye.** It overwrites database rows. Use `--only <id>` to limit it, and run `db:check` first.
    - Production builds fail without `DATABASE_URL`, so old TS data is never served by accident.
-2. **Sign-in.** Google first. Build the email magic link too, but switch it on only once `RESEND_API_KEY` and a verified sender domain are set. Add a simple profile: level, field, country and target countries.
-3. **Admin screen.** Only for emails in `ADMIN_EMAILS`. Add, edit, publish/unpublish, set `last_checked`, and refresh the `scholarships` cache tag on save.
-4. **Saved scholarships.** Signed-in users can save a scholarship and see a "My list" page.
-5. **Email reminders with Resend.** Send 30, 7 and 1 days before deadlines for saved scholarships, plus a Monday "closing soon" digest. Run them from a Netlify scheduled function. Import the beta sign-ups from Netlify Forms.
-6. **Telegram bot.** Subscribe to a scholarship or a filter (e.g. "UK master's") and get the same reminders.
-7. **Matcher.** Rule-based scoring first, then an AI ranking step behind an API route using `ANTHROPIC_API_KEY`. Give one-line reasons and list anything that disqualifies the user.
-8. **Daily source check.** A scheduled function that fetches each official page and flags changed dates for Skye to review. Never auto-publish a changed date.
+2. **Matcher (no account needed).** A short "Match me" flow: nationality, current level and class of degree, field, years of work experience, target level and target countries. Rank every published scholarship that isn't closed, using hard rules taken only from our data. Give each match a one-line reason built from the scholarship's own fields, and list any disqualifiers. **Never invent eligibility rules that aren't in our data.** The AI ranking step (Claude Haiku 5.5) is on only when `ANTHROPIC_API_KEY` is set, and the rule-based result always shows first. Track a `match` Umami event.
+3. **Telegram bot** (@ona_scholarships_bot, `TELEGRAM_BOT_TOKEN`). A webhook route, plus a "Get Telegram reminders" button on each scholarship page linking to `t.me/ona_scholarships_bot?start=<id>`. Commands `/start`, `/subscribe` (a scholarship or a filter like "UK master's"), `/list` and `/stop`. Reminders 30, 7 and 1 days before, plus a Monday digest, from a Netlify scheduled function. Chat ids are stored in the database.
+4. **Sign-in.** Better Auth (exact version pinned), Google only for now. Profile: level, field, country and target countries (countries, not regions), plus "Delete my account". Prefill the profile from the matcher if the person used it. **Parked:** the email magic link and Resend, until there's a verified domain.
+5. **Admin screen.** Only for emails in `ADMIN_EMAILS`. Add, edit, publish/unpublish, set `last_checked`, and refresh the `scholarships` cache tag on save.
+6. **Daily source check.** A Netlify scheduled function fetches each official link and flags changed dates or dead links in the admin screen. Never auto-publish a change. Batch the checks to stay within Netlify's function time limits.
+7. **Saved scholarships.** Signed-in users can save a scholarship and see a "My list" page.
+8. **Later:** email reminders with Resend (30/7/1 days plus the Monday digest), and importing the beta sign-ups from Netlify Forms, once a domain is verified.
 
 Env vars Phase 2 will need (set them in Netlify, never commit them): `DATABASE_URL`, `ADMIN_EMAILS`, `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `RESEND_API_KEY`, `TELEGRAM_BOT_TOKEN`, `ANTHROPIC_API_KEY`. Keep everything free until about 1,000 users. Paid plans (₦2,500/month, ₦15,000/year via Paystack) come later, behind a switch.
