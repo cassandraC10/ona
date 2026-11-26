@@ -5,6 +5,10 @@
  *                              and fills in requirements where the row has none
  *   npm run db:seed -- --force also OVERWRITES existing rows with the TS version
  *                              (this would undo edits made in the admin screen)
+ *   npm run db:seed -- --force --only <id>
+ *                              overwrites just that one scholarship
+ *
+ * Run `npm run db:check` first to see what --force would change.
  */
 import { sql } from "drizzle-orm";
 import { scholarships as seed } from "../src/data/scholarships.ts";
@@ -19,7 +23,14 @@ if (!db) {
 }
 
 const force = process.argv.includes("--force");
-const rows = seed.map(toRow);
+const onlyAt = process.argv.indexOf("--only");
+const only = onlyAt > -1 ? process.argv[onlyAt + 1] : undefined;
+const chosen = only ? seed.filter((s) => s.id === only) : seed;
+if (only && chosen.length === 0) {
+  console.error(`No scholarship with id "${only}" in src/data/.`);
+  process.exit(1);
+}
+const rows = chosen.map(toRow);
 
 const before = await db.$count(scholarships);
 const insert = () => db.insert(scholarships).values(rows);
@@ -54,7 +65,7 @@ const after = await db.$count(scholarships);
 
 console.log(
   force
-    ? `Wrote ${written.length} scholarships (new and overwritten). Table now has ${after}.`
-    : `Added ${written.length} new scholarships; ${seed.length - written.length} were already there and left alone. ` +
+    ? `Wrote ${written.length} scholarship(s) (new or overwritten): ${written.map((w) => w.id).join(", ")}. Table now has ${after}.`
+    : `Added ${written.length} new scholarships; ${chosen.length - written.length} were already there and left alone. ` +
         `Filled empty requirements on ${filled.length}. Table now has ${after} (was ${before}).`,
 );
