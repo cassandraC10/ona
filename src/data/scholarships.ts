@@ -1,5 +1,6 @@
 import { batch2 } from "./batch-2.ts";
 import { batch3 } from "./batch-3.ts";
+import { REQUIREMENTS } from "./requirements.ts";
 
 /**
  * Ọ̀nà — curated scholarship data (public beta: stored locally, batches 1–3).
@@ -43,6 +44,8 @@ export interface Scholarship {
   covers: string[];
   eligibility: string[];
   howToApply: string[];
+  /** Documents to submit, only where the official page lists them (see requirements.ts) */
+  requirements?: string[];
   fields: string;
   openToNigerians: boolean;
   officialUrl: string;
@@ -573,6 +576,8 @@ const batch1: Scholarship[] = [
   },
 ];
 
-export const scholarships: Scholarship[] = [...batch1, ...batch2, ...batch3];
+export const scholarships: Scholarship[] = [...batch1, ...batch2, ...batch3].map((s) =>
+  REQUIREMENTS[s.id] ? { ...s, requirements: REQUIREMENTS[s.id] } : s,
+);
 
 export const getScholarship = (id: string) => scholarships.find((s) => s.id === id);

@@ -22,6 +22,7 @@ export function toRow(s: Scholarship): NewScholarshipRow {
     covers: s.covers,
     eligibility: s.eligibility,
     howToApply: s.howToApply,
+    requirements: s.requirements ?? null,
     fields: s.fields,
     subjects: !tags || tags === "any" ? ["any"] : tags,
     openToNigerians: s.openToNigerians,

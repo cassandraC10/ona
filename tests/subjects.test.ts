@@ -25,3 +25,19 @@ test("'any subject' scholarships show under every field", () => {
   assert.equal(matchesSubject("science-leuven", "arts"), false);
   assert.equal(matchesSubject("erasmus-mundus-digicrea", "arts"), true);
 });
+
+test("search matches field-of-study labels, e.g. 'arts' finds DIGICREA", async () => {
+  const { subjectSearchText } = await import("../src/data/subjects.ts");
+  assert.match(subjectSearchText("erasmus-mundus-digicrea").toLowerCase(), /arts/);
+  // "Any subject" entries don't get every label, or "arts" would match everything.
+  assert.equal(subjectSearchText("chevening"), "");
+});
+
+test("requirements only exist for real scholarship ids and are never empty", async () => {
+  const { REQUIREMENTS } = await import("../src/data/requirements.ts");
+  const ids = new Set(scholarships.map((s) => s.id));
+  for (const [id, items] of Object.entries(REQUIREMENTS)) {
+    assert.ok(ids.has(id), `requirements.ts has unknown id "${id}"`);
+    assert.ok(items.length > 0, `${id} has an empty requirements list`);
+  }
+});

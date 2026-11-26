@@ -17,7 +17,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/status-badge";
 import { scholarships, type Level, type Region, type Scholarship } from "@/data/scholarships";
-import { SUBJECTS, isAnyField, matchesSubject, type Subject } from "@/data/subjects";
+import { SUBJECTS, isAnyField, matchesSubject, subjectSearchText, type Subject } from "@/data/subjects";
 import { deadlineLine, getStatus, urgency, type Status } from "@/lib/status";
 import { cn } from "@/lib/utils";
 import { track } from "@/lib/analytics";
@@ -53,7 +53,9 @@ export function ScholarshipBoard({
     return scholarships
       .filter((s) => {
         if (q) {
-          const hay = [s.name, s.provider, s.destination, s.fields, s.summary].join(" ").toLowerCase();
+          const hay = [s.name, s.provider, s.destination, s.fields, s.summary, subjectSearchText(s.id)]
+            .join(" ")
+            .toLowerCase();
           if (!hay.includes(q)) return false;
         }
         if (level !== ALL && !s.levels.includes(level as Level)) return false;

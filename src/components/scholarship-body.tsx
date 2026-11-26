@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarClockIcon, CheckIcon } from "lucide-react";
+import { CalendarClockIcon, CheckIcon, FileTextIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -56,6 +56,23 @@ export function ScholarshipBody({ s, now }: { s: Scholarship; now: Date }) {
         <DetailList title="What it covers" items={s.covers} />
         <DetailList title="Who can apply" items={s.eligibility} />
       </div>
+
+      {s.requirements?.length ? (
+        <div className="mt-7 rounded-2xl p-4 shadow-[0_0_0_1px_var(--border)]">
+          <h2 className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+            Requirements
+          </h2>
+          <p className="mt-1 text-xs text-muted-foreground">What the official page asks you to submit.</p>
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2 sm:gap-x-6">
+            {s.requirements.map((item) => (
+              <li key={item} className="flex gap-2.5 text-sm leading-relaxed">
+                <FileTextIcon className="mt-1 size-3.5 shrink-0 text-primary" strokeWidth={1.75} />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       <Separator className="my-7" />
 

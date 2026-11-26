@@ -106,3 +106,16 @@ export function matchesSubject(id: string, subject: Subject): boolean {
 export function isAnyField(id: string): boolean {
   return SUBJECT_TAGS[id] === "any";
 }
+
+/**
+ * Field-of-study labels to include in search, so "arts" finds Arts, Design &
+ * Media scholarships. "Any subject" entries get none, or every field search
+ * would match them all.
+ */
+export function subjectSearchText(id: string): string {
+  const tags = SUBJECT_TAGS[id];
+  if (!tags || tags === "any") return "";
+  return SUBJECTS.filter((f) => tags.includes(f.value))
+    .map((f) => f.label)
+    .join(" ");
+}

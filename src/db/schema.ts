@@ -51,6 +51,8 @@ export const scholarships = pgTable(
     covers: text("covers").array().notNull(),
     eligibility: text("eligibility").array().notNull(),
     howToApply: text("how_to_apply").array().notNull(),
+    /** Documents to submit; null where the official page doesn't list them */
+    requirements: text("requirements").array(),
     fields: text("fields").notNull(),
     /** Field-of-study tags (values from src/data/subjects.ts), or ["any"] */
     subjects: text("subjects").array().notNull(),

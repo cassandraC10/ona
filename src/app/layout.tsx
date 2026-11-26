@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   },
   openGraph: { siteName: "Ọ̀nà", locale: "en_NG", type: "website" },
   twitter: { card: "summary_large_image" },
+  verification: { google: "-OIYNh-LguGuMpA55PD9MlNwa6Jja2nMcZj2W_tTfs8" },
   description:
     "Verified, fully funded scholarships open to Nigerian and African students, with real deadlines from official pages.",
 };
