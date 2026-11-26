@@ -10,7 +10,7 @@ import {
   PlayIcon,
 } from "lucide-react";
 
-import { scholarships, type Scholarship } from "@/data/scholarships";
+import type { Scholarship } from "@/data/scholarships";
 import { countdownText, getStatus, urgency } from "@/lib/status";
 import { StatusBadge } from "@/components/status-badge";
 import { cn } from "@/lib/utils";
@@ -26,9 +26,11 @@ const roundButton =
   "flex size-10 shrink-0 items-center justify-center rounded-full bg-card text-muted-foreground shadow-[0_0_0_1px_var(--border)] outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring";
 
 export function ClosingCarousel({
+  scholarships,
   now,
   onSelect,
 }: {
+  scholarships: Scholarship[];
   now: Date;
   onSelect: (s: Scholarship) => void;
 }) {

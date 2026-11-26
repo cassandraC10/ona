@@ -16,8 +16,8 @@ import {
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/status-badge";
-import { scholarships, type Level, type Region, type Scholarship } from "@/data/scholarships";
-import { SUBJECTS, isAnyField, matchesSubject, subjectSearchText, type Subject } from "@/data/subjects";
+import type { Level, Region, Scholarship } from "@/data/scholarships";
+import { SUBJECTS, isAnyField, matchesSubject, subjectSearchText, tagsOf, type Subject } from "@/data/subjects";
 import { deadlineLine, getStatus, urgency, type Status } from "@/lib/status";
 import { cn } from "@/lib/utils";
 import { track } from "@/lib/analytics";
@@ -34,9 +34,11 @@ const statusFilters: { value: string; label: string; match: Status[] }[] = [
 ];
 
 export function ScholarshipBoard({
+  scholarships,
   now,
   onSelect,
 }: {
+  scholarships: Scholarship[];
   now: Date;
   onSelect: (s: Scholarship) => void;
 }) {
@@ -53,7 +55,7 @@ export function ScholarshipBoard({
     return scholarships
       .filter((s) => {
         if (q) {
-          const hay = [s.name, s.provider, s.destination, s.fields, s.summary, subjectSearchText(s.id)]
+          const hay = [s.name, s.provider, s.destination, s.fields, s.summary, subjectSearchText(tagsOf(s))]
             .join(" ")
             .toLowerCase();
           if (!hay.includes(q)) return false;
@@ -62,18 +64,18 @@ export function ScholarshipBoard({
         if (region !== ALL && s.region !== region) return false;
         if (funding !== ALL && s.funding !== funding) return false;
         if (statusMatch.length && !statusMatch.includes(getStatus(s, now))) return false;
-        if (subject !== ALL && !matchesSubject(s.id, subject as Subject)) return false;
+        if (subject !== ALL && !matchesSubject(tagsOf(s), subject as Subject)) return false;
         return true;
       })
       // With a field chosen, show scholarships made for that field before "any subject" ones.
       .sort((a, b) => {
         if (subject !== ALL) {
-          const fieldRank = Number(isAnyField(a.id)) - Number(isAnyField(b.id));
+          const fieldRank = Number(isAnyField(tagsOf(a))) - Number(isAnyField(tagsOf(b)));
           if (fieldRank !== 0) return fieldRank;
         }
         return urgency(a, now) - urgency(b, now);
       });
-  }, [query, level, region, funding, status, subject, now]);
+  }, [scholarships, query, level, region, funding, status, subject, now]);
 
   const hasFilters = query || [level, region, funding, status, subject].some((v) => v !== ALL);
   const reset = () => {

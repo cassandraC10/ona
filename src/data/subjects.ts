@@ -96,15 +96,24 @@ export const SUBJECT_TAGS: Record<string, Tags> = {
   "erasmus-mundus-digicrea": ["arts", "eng"],
 };
 
-/** True when a scholarship should appear under the chosen field. */
-export function matchesSubject(id: string, subject: Subject): boolean {
+/** Tags as stored in the database: a list of subject values, or ["any"]. */
+export function subjectTagsFor(id: string): string[] {
   const tags = SUBJECT_TAGS[id];
-  if (!tags) return true;
-  return tags === "any" || tags.includes(subject);
+  return !tags || tags === "any" ? ["any"] : tags;
 }
 
-export function isAnyField(id: string): boolean {
-  return SUBJECT_TAGS[id] === "any";
+/** A scholarship's tags: from the database when present, else from SUBJECT_TAGS. */
+export function tagsOf(s: { id: string; subjects?: string[] }): string[] {
+  return s.subjects?.length ? s.subjects : subjectTagsFor(s.id);
+}
+
+/** True when a scholarship with these tags should appear under the chosen field. */
+export function matchesSubject(tags: string[], subject: Subject): boolean {
+  return tags.includes("any") || tags.includes(subject);
+}
+
+export function isAnyField(tags: string[]): boolean {
+  return tags.includes("any");
 }
 
 /**
@@ -112,16 +121,9 @@ export function isAnyField(id: string): boolean {
  * Media scholarships. "Any subject" entries get none, or every field search
  * would match them all.
  */
-export function subjectSearchText(id: string): string {
-  const tags = SUBJECT_TAGS[id];
-  if (!tags || tags === "any") return "";
+export function subjectSearchText(tags: string[]): string {
+  if (isAnyField(tags)) return "";
   return SUBJECTS.filter((f) => tags.includes(f.value))
     .map((f) => f.label)
     .join(" ");
-}
-
-/** Tags as stored in the database: a list of subject values, or ["any"]. */
-export function subjectTagsFor(id: string): string[] {
-  const tags = SUBJECT_TAGS[id];
-  return !tags || tags === "any" ? ["any"] : tags;
 }

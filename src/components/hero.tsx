@@ -3,10 +3,18 @@
 import { ArrowDownIcon, ShieldCheckIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { scholarships, VERIFIED_AT } from "@/data/scholarships";
+import type { Scholarship } from "@/data/scholarships";
 import { formatDate, getStatus, isAcceptingNow } from "@/lib/status";
 
-export function Hero({ now }: { now: Date }) {
+export function Hero({
+  scholarships,
+  verifiedAt,
+  now,
+}: {
+  scholarships: Scholarship[];
+  verifiedAt: string;
+  now: Date;
+}) {
   const live = scholarships.filter((s) => isAcceptingNow(s, now)).length;
   const closing = scholarships.filter((s) => getStatus(s, now) === "closing").length;
   const full = scholarships.filter((s) => s.funding === "Full").length;
@@ -23,7 +31,7 @@ export function Hero({ now }: { now: Date }) {
       <div className="relative mx-auto max-w-6xl px-5 pb-16 pt-16 sm:px-8 sm:pb-24 sm:pt-24">
         <p className="flex w-fit items-center gap-2 rounded-full bg-card px-3 py-1.5 text-xs text-muted-foreground shadow-[0_0_0_1px_var(--border)] animate-in fade-in slide-in-from-bottom-1 duration-500">
           <ShieldCheckIcon className="size-3.5 text-primary" strokeWidth={1.75} />
-          {scholarships.length} scholarships checked on official pages · {formatDate(VERIFIED_AT)}
+          {scholarships.length} scholarships checked on official pages · {formatDate(verifiedAt)}
         </p>
 
         <h1 className="mt-7 max-w-4xl font-display text-[clamp(2.6rem,7vw,5.25rem)] font-medium leading-[0.98] tracking-[-0.03em] animate-in fade-in slide-in-from-bottom-2 duration-700 fill-mode-both delay-100">

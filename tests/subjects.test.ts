@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { scholarships } from "../src/data/scholarships.ts";
-import { SUBJECT_TAGS, matchesSubject } from "../src/data/subjects.ts";
+import { SUBJECT_TAGS, matchesSubject, subjectTagsFor } from "../src/data/subjects.ts";
 
 test("every scholarship has a field-of-study tag", () => {
   const missing = scholarships.filter((s) => !(s.id in SUBJECT_TAGS)).map((s) => s.id);
@@ -21,16 +21,16 @@ test("ids are unique", () => {
 });
 
 test("'any subject' scholarships show under every field", () => {
-  assert.equal(matchesSubject("chevening", "arts"), true);
-  assert.equal(matchesSubject("science-leuven", "arts"), false);
-  assert.equal(matchesSubject("erasmus-mundus-digicrea", "arts"), true);
+  assert.equal(matchesSubject(subjectTagsFor("chevening"), "arts"), true);
+  assert.equal(matchesSubject(subjectTagsFor("science-leuven"), "arts"), false);
+  assert.equal(matchesSubject(subjectTagsFor("erasmus-mundus-digicrea"), "arts"), true);
 });
 
 test("search matches field-of-study labels, e.g. 'arts' finds DIGICREA", async () => {
   const { subjectSearchText } = await import("../src/data/subjects.ts");
-  assert.match(subjectSearchText("erasmus-mundus-digicrea").toLowerCase(), /arts/);
+  assert.match(subjectSearchText(subjectTagsFor("erasmus-mundus-digicrea")).toLowerCase(), /arts/);
   // "Any subject" entries don't get every label, or "arts" would match everything.
-  assert.equal(subjectSearchText("chevening"), "");
+  assert.equal(subjectSearchText(subjectTagsFor("chevening")), "");
 });
 
 test("requirements only exist for real scholarship ids and are never empty", async () => {

@@ -4,16 +4,16 @@ import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ScholarshipDetail } from "@/components/scholarship-detail";
-import { getScholarship, scholarships } from "@/data/scholarships";
+import { getRelatedPool, getScholarship, getScholarships } from "@/lib/scholarships";
 import { scholarshipPath } from "@/lib/site";
 
-export function generateStaticParams() {
-  return scholarships.map((s) => ({ id: s.id }));
+export async function generateStaticParams() {
+  return (await getScholarships()).map((s) => ({ id: s.id }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  const s = getScholarship(id);
+  const s = await getScholarship(id);
   if (!s) return {};
   const title = `${s.name}: ${s.funding === "Full" ? "fully funded" : "funded"} ${s.levels.join(", ")} in ${s.destination}`;
   const description = `${s.summary} Deadline, eligibility and how to apply, checked on the official page.`;
@@ -28,14 +28,15 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function ScholarshipPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const s = getScholarship(id);
+  const s = await getScholarship(id);
   if (!s) notFound();
+  const relatedPool = await getRelatedPool(s.id);
 
   return (
     <>
       <SiteHeader />
       <main className="flex-1">
-        <ScholarshipDetail id={s.id} />
+        <ScholarshipDetail s={s} relatedPool={relatedPool} />
       </main>
       <SiteFooter />
     </>

@@ -11,15 +11,15 @@ import { RemindersSection } from "@/components/reminders-section";
 import type { Scholarship } from "@/data/scholarships";
 import { useNow } from "@/hooks/use-now";
 
-export function Explorer() {
+export function Explorer({ scholarships, verifiedAt }: { scholarships: Scholarship[]; verifiedAt: string }) {
   const now = useNow();
   const [selected, setSelected] = useState<Scholarship | null>(null);
 
   return (
     <>
-      <Hero now={now} />
-      <ClosingCarousel now={now} onSelect={setSelected} />
-      <ScholarshipBoard now={now} onSelect={setSelected} />
+      <Hero scholarships={scholarships} verifiedAt={verifiedAt} now={now} />
+      <ClosingCarousel scholarships={scholarships} now={now} onSelect={setSelected} />
+      <ScholarshipBoard scholarships={scholarships} now={now} onSelect={setSelected} />
       <RemindersSection />
       <MatcherTeaser />
       <ScholarshipModal

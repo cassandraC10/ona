@@ -8,22 +8,17 @@ import { ScholarshipBadges, ScholarshipBody } from "@/components/scholarship-bod
 import { ShareButtons } from "@/components/share-buttons";
 import { ReminderForm } from "@/components/reminder-form";
 import { StatusBadge } from "@/components/status-badge";
-import { checkedOn, getScholarship, scholarships } from "@/data/scholarships";
+import { checkedOn, type Scholarship } from "@/data/scholarships";
 import { useNow } from "@/hooks/use-now";
 import { track } from "@/lib/analytics";
 import { scholarshipPath } from "@/lib/site";
-import { countdownText, formatDate, getStatus, urgency } from "@/lib/status";
+import { pickRelated } from "@/lib/related";
+import { countdownText, formatDate, getStatus } from "@/lib/status";
 
-export function ScholarshipDetail({ id }: { id: string }) {
+export function ScholarshipDetail({ s, relatedPool }: { s: Scholarship; relatedPool: Scholarship[] }) {
   const now = useNow();
-  const s = getScholarship(id)!;
   const status = getStatus(s, now);
-
-  const related = scholarships
-    .filter((o) => o.id !== s.id && getStatus(o, now) !== "closed")
-    .filter((o) => o.region === s.region || o.levels.some((l) => s.levels.includes(l)))
-    .sort((a, b) => urgency(a, now) - urgency(b, now))
-    .slice(0, 3);
+  const related = pickRelated(s, relatedPool, now);
 
   return (
     <article className="mx-auto max-w-3xl px-5 pb-20 pt-8 sm:px-8 sm:pt-12">

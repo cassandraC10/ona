@@ -1,9 +1,11 @@
 import type { MetadataRoute } from "next";
 
-import { checkedOn, scholarships } from "@/data/scholarships";
+import { checkedOn } from "@/data/scholarships";
+import { getScholarships } from "@/lib/scholarships";
 import { SITE_URL, scholarshipPath } from "@/lib/site";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const scholarships = await getScholarships();
   return [
     { url: SITE_URL, changeFrequency: "daily", priority: 1 },
     ...scholarships.map((s) => ({

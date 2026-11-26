@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { scholarships as seedScholarships, VERIFIED_AT, type Scholarship } from "@/data/scholarships";
 import { subjectTagsFor } from "@/data/subjects";
 import { loadPublishedScholarships } from "@/db/queries";
+import { pickRelated } from "@/lib/related";
 
 /** Cache tag for every scholarship read. The admin screen clears it after an edit. */
 export const SCHOLARSHIPS_TAG = "scholarships";
@@ -39,4 +40,18 @@ export async function getVerifiedAt(): Promise<string> {
   return (await getScholarships())
     .map((s) => s.checked ?? VERIFIED_AT)
     .reduce((latest, d) => (d > latest ? d : latest), "");
+}
+
+/**
+ * A small pool of related scholarships for a scholarship page, picked on the
+ * server so the page doesn't ship all 62. The browser narrows it to 3 with
+ * today's date, so anything that closes after the cache was built drops out.
+ */
+export async function getRelatedPool(id: string): Promise<Scholarship[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(SCHOLARSHIPS_TAG);
+  const all = await getScholarships();
+  const s = all.find((o) => o.id === id);
+  return s ? pickRelated(s, all, new Date(), 6) : [];
 }
