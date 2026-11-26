@@ -1,7 +1,8 @@
 import { batch2 } from "./batch-2";
+import { batch3 } from "./batch-3";
 
 /**
- * Ọ̀nà — curated scholarship data (MVP: stored locally, 15 entries, 3 regions × 5).
+ * Ọ̀nà — curated scholarship data (public beta: stored locally, batches 1–3).
  *
  * Every deadline was checked against the provider's official page (or an
  * official university page that mirrors it) on VERIFIED_AT. When a provider
@@ -11,7 +12,7 @@ import { batch2 } from "./batch-2";
 
 export const VERIFIED_AT = "2026-11-26";
 
-export type Region = "UK" | "Europe" | "Africa" | "Asia" | "North America" | "Multiple" | "Nigeria";
+export type Region = "UK" | "Europe" | "Africa" | "Asia" | "North America" | "Oceania" | "Multiple" | "Nigeria";
 export type Level = "Undergraduate" | "Master's" | "PhD";
 export type Funding = "Full" | "Partial";
 
@@ -572,6 +573,6 @@ const batch1: Scholarship[] = [
   },
 ];
 
-export const scholarships: Scholarship[] = [...batch1, ...batch2];
+export const scholarships: Scholarship[] = [...batch1, ...batch2, ...batch3];
 
 export const getScholarship = (id: string) => scholarships.find((s) => s.id === id);

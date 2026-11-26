@@ -23,7 +23,7 @@ import { track } from "@/lib/analytics";
 
 const ALL = "all";
 const levels: Level[] = ["Undergraduate", "Master's", "PhD"];
-const regions: Region[] = ["UK", "Europe", "Africa", "Asia", "North America", "Nigeria", "Multiple"];
+const regions: Region[] = ["UK", "Europe", "Africa", "Asia", "North America", "Oceania", "Nigeria", "Multiple"];
 const statusFilters: { value: string; label: string; match: Status[] }[] = [
   { value: ALL, label: "Any status", match: [] },
   { value: "live", label: "Open now", match: ["closing", "open", "varies"] },
