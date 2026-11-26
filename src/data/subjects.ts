@@ -119,3 +119,9 @@ export function subjectSearchText(id: string): string {
     .map((f) => f.label)
     .join(" ");
 }
+
+/** Tags as stored in the database: a list of subject values, or ["any"]. */
+export function subjectTagsFor(id: string): string[] {
+  const tags = SUBJECT_TAGS[id];
+  return !tags || tags === "any" ? ["any"] : tags;
+}

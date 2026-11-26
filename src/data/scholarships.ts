@@ -47,6 +47,8 @@ export interface Scholarship {
   /** Documents to submit, only where the official page lists them (see requirements.ts) */
   requirements?: string[];
   fields: string;
+  /** Field-of-study tags (or ["any"]); set when read from the database. TS files use subjects.ts. */
+  subjects?: string[];
   openToNigerians: boolean;
   officialUrl: string;
   /** Date this entry was last checked against the official page (defaults to VERIFIED_AT) */

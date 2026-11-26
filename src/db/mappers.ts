@@ -1,10 +1,9 @@
 import { checkedOn, type Scholarship } from "../data/scholarships.ts";
-import { SUBJECT_TAGS } from "../data/subjects.ts";
-import type { NewScholarshipRow } from "./schema.ts";
+import { subjectTagsFor } from "../data/subjects.ts";
+import type { NewScholarshipRow, ScholarshipRow } from "./schema.ts";
 
 /** Turn a TS seed entry into a database row. */
 export function toRow(s: Scholarship): NewScholarshipRow {
-  const tags = SUBJECT_TAGS[s.id];
   return {
     id: s.id,
     name: s.name,
@@ -24,9 +23,45 @@ export function toRow(s: Scholarship): NewScholarshipRow {
     howToApply: s.howToApply,
     requirements: s.requirements ?? null,
     fields: s.fields,
-    subjects: !tags || tags === "any" ? ["any"] : tags,
+    subjects: subjectTagsFor(s.id),
     openToNigerians: s.openToNigerians,
     officialUrl: s.officialUrl,
     lastChecked: checkedOn(s),
   };
+}
+
+/**
+ * Turn a database row back into the Scholarship shape the UI already uses.
+ * Empty optional columns become missing fields, as in the TS files.
+ */
+export function fromRow(r: ScholarshipRow): Scholarship {
+  return {
+    id: r.id,
+    name: r.name,
+    provider: r.provider,
+    region: r.region,
+    destination: r.destination,
+    levels: r.levels,
+    funding: r.funding,
+    deadline: r.deadline,
+    ...(r.opens ? { opens: r.opens } : {}),
+    deadlineKind: r.deadlineKind,
+    deadlineNote: r.deadlineNote,
+    ...(r.nextRound ? { nextRound: r.nextRound } : {}),
+    summary: r.summary,
+    covers: r.covers,
+    eligibility: r.eligibility,
+    howToApply: r.howToApply,
+    ...(r.requirements?.length ? { requirements: r.requirements } : {}),
+    fields: r.fields,
+    subjects: r.subjects,
+    openToNigerians: r.openToNigerians,
+    officialUrl: r.officialUrl,
+    checked: r.lastChecked,
+  };
+}
+
+/** A seed entry as the database version should look (for tests and db:check). */
+export function expectedFromSeed(s: Scholarship): Scholarship {
+  return { ...s, checked: checkedOn(s), subjects: subjectTagsFor(s.id) };
 }
