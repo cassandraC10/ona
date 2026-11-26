@@ -1,5 +1,7 @@
 import { batch2 } from "./batch-2.ts";
 import { batch3 } from "./batch-3.ts";
+import { countriesFor } from "./countries.ts";
+import { ELIGIBILITY_RULES, type EligibilityRules } from "./eligibility-rules.ts";
 import { REQUIREMENTS } from "./requirements.ts";
 
 /**
@@ -50,6 +52,10 @@ export interface Scholarship {
   /** Field-of-study tags (or ["any"]); set when read from the database. TS files use subjects.ts. */
   subjects?: string[];
   openToNigerians: boolean;
+  /** Matcher rules, each quoting its eligibility line (see eligibility-rules.ts) */
+  rules?: EligibilityRules;
+  /** Destination countries for the matcher, or ["anywhere"] (see countries.ts) */
+  countries?: string[];
   officialUrl: string;
   /** Date this entry was last checked against the official page (defaults to VERIFIED_AT) */
   checked?: string;
@@ -578,8 +584,11 @@ const batch1: Scholarship[] = [
   },
 ];
 
-export const scholarships: Scholarship[] = [...batch1, ...batch2, ...batch3].map((s) =>
-  REQUIREMENTS[s.id] ? { ...s, requirements: REQUIREMENTS[s.id] } : s,
-);
+export const scholarships: Scholarship[] = [...batch1, ...batch2, ...batch3].map((s) => ({
+  ...s,
+  ...(REQUIREMENTS[s.id] ? { requirements: REQUIREMENTS[s.id] } : {}),
+  rules: ELIGIBILITY_RULES[s.id] ?? {},
+  countries: countriesFor(s.destination),
+}));
 
 export const getScholarship = (id: string) => scholarships.find((s) => s.id === id);

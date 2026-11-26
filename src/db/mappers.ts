@@ -1,4 +1,5 @@
 import { checkedOn, type Scholarship } from "../data/scholarships.ts";
+import { countriesFor } from "../data/countries.ts";
 import { subjectTagsFor } from "../data/subjects.ts";
 import type { NewScholarshipRow, ScholarshipRow } from "./schema.ts";
 
@@ -25,6 +26,8 @@ export function toRow(s: Scholarship): NewScholarshipRow {
     fields: s.fields,
     subjects: subjectTagsFor(s.id),
     openToNigerians: s.openToNigerians,
+    rules: s.rules ?? {},
+    countries: s.countries ?? countriesFor(s.destination),
     officialUrl: s.officialUrl,
     lastChecked: checkedOn(s),
   };
@@ -56,6 +59,8 @@ export function fromRow(r: ScholarshipRow): Scholarship {
     fields: r.fields,
     subjects: r.subjects,
     openToNigerians: r.openToNigerians,
+    rules: r.rules ?? {},
+    countries: r.countries ?? countriesFor(r.destination),
     officialUrl: r.officialUrl,
     checked: r.lastChecked,
   };

@@ -2,12 +2,14 @@ import {
   boolean,
   date,
   index,
+  jsonb,
   pgEnum,
   pgTable,
   serial,
   text,
   timestamp,
 } from "drizzle-orm/pg-core";
+import type { EligibilityRules } from "../data/eligibility-rules.ts";
 
 /**
  * Ọ̀nà database tables (Neon Postgres, managed with Drizzle).
@@ -57,6 +59,10 @@ export const scholarships = pgTable(
     /** Field-of-study tags (values from src/data/subjects.ts), or ["any"] */
     subjects: text("subjects").array().notNull(),
     openToNigerians: boolean("open_to_nigerians").notNull(),
+    /** Matcher rules, each quoting an eligibility line; {} when none. Null = not filled yet. */
+    rules: jsonb("rules").$type<EligibilityRules>(),
+    /** Destination countries for the matcher, or ["anywhere"]. Null = not filled yet. */
+    countries: text("countries").array(),
     officialUrl: text("official_url").notNull(),
     /** Date this entry was last checked against the official page */
     lastChecked: date("last_checked").notNull(),

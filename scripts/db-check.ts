@@ -3,6 +3,8 @@
  * every scholarship that differs. Read-only; it changes nothing.
  * Run it before any `db:seed -- --force` to see what that would overwrite.
  */
+import { isDeepStrictEqual } from "node:util";
+
 import { scholarships as seed } from "../src/data/scholarships.ts";
 import { expectedFromSeed, fromRow } from "../src/db/mappers.ts";
 import { scholarships } from "../src/db/schema.ts";
@@ -28,7 +30,8 @@ for (const s of seed) {
   const expected: Record<string, unknown> = { ...expectedFromSeed(s) };
   const actual: Record<string, unknown> = { ...fromRow(row) };
   const changed = Object.keys({ ...expected, ...actual }).filter(
-    (k) => JSON.stringify(expected[k]) !== JSON.stringify(actual[k]),
+    // Compare values, not text: Postgres stores jsonb keys in its own order.
+    (k) => !isDeepStrictEqual(expected[k], actual[k]),
   );
   if (changed.length) {
     console.log(`DIFFERS: ${s.id} (${changed.join(", ")})`);

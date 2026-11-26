@@ -2,7 +2,7 @@
  * Seed the scholarships table from the TS files in src/data/.
  *
  *   npm run db:seed            adds scholarships that aren't in the database yet,
- *                              and fills in requirements where the row has none
+ *                              and fills in empty requirements, rules and countries
  *   npm run db:seed -- --force also OVERWRITES existing rows with the TS version
  *                              (this would undo edits made in the admin screen)
  *   npm run db:seed -- --force --only <id>
@@ -57,8 +57,13 @@ const filled = force
   : await insert()
       .onConflictDoUpdate({
         target: scholarships.id,
-        set: { requirements: sql`excluded.requirements` },
-        setWhere: sql`${scholarships.requirements} is null and excluded.requirements is not null`,
+        set: {
+          requirements: sql`coalesce(${scholarships.requirements}, excluded.requirements)`,
+          rules: sql`coalesce(${scholarships.rules}, excluded.rules)`,
+          countries: sql`coalesce(${scholarships.countries}, excluded.countries)`,
+        },
+        setWhere: sql`(${scholarships.requirements} is null and excluded.requirements is not null)
+          or ${scholarships.rules} is null or ${scholarships.countries} is null`,
       })
       .returning({ id: scholarships.id });
 const after = await db.$count(scholarships);
@@ -67,5 +72,5 @@ console.log(
   force
     ? `Wrote ${written.length} scholarship(s) (new or overwritten): ${written.map((w) => w.id).join(", ")}. Table now has ${after}.`
     : `Added ${written.length} new scholarships; ${chosen.length - written.length} were already there and left alone. ` +
-        `Filled empty requirements on ${filled.length}. Table now has ${after} (was ${before}).`,
+        `Filled empty columns on ${filled.length}. Table now has ${after} (was ${before}).`,
 );
