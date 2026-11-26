@@ -1,4 +1,5 @@
 import {
+  bigint,
   boolean,
   date,
   index,
@@ -6,11 +7,14 @@ import {
   jsonb,
   pgEnum,
   pgTable,
+  primaryKey,
   serial,
   text,
   timestamp,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 import type { EligibilityRules } from "../data/eligibility-rules.ts";
+import type { TelegramFilter } from "../lib/telegram/bot.ts";
 
 /**
  * Ọ̀nà database tables (Neon Postgres, managed with Drizzle).
@@ -99,6 +103,45 @@ export const aiUsage = pgTable("ai_usage", {
   day: date("day").primaryKey(),
   calls: integer("calls").notNull().default(0),
 });
+
+// ───────── Telegram bot ─────────
+
+/** A Telegram chat that has started the bot. Deleting it removes its subscriptions. */
+export const telegramChats = pgTable("telegram_chats", {
+  chatId: bigint("chat_id", { mode: "number" }).primaryKey(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** One scholarship, or a filter such as { level: "Master's", countries: ["United Kingdom"] }. */
+export const telegramSubscriptions = pgTable(
+  "telegram_subscriptions",
+  {
+    id: serial("id").primaryKey(),
+    chatId: bigint("chat_id", { mode: "number" })
+      .notNull()
+      .references(() => telegramChats.chatId, { onDelete: "cascade" }),
+    scholarshipId: text("scholarship_id").references(() => scholarships.id, { onDelete: "cascade" }),
+    filter: jsonb("filter").$type<TelegramFilter>(),
+    /** What the person sees in /list, e.g. "Chevening Scholarships" or "UK master's" */
+    label: text("label").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("telegram_subscriptions_chat_label").on(t.chatId, t.label)],
+);
+
+/** Every reminder or digest already sent, so nothing goes out twice. */
+export const telegramSent = pgTable(
+  "telegram_sent",
+  {
+    chatId: bigint("chat_id", { mode: "number" })
+      .notNull()
+      .references(() => telegramChats.chatId, { onDelete: "cascade" }),
+    /** e.g. "chevening:2027-10-06:7" or "digest:2026-11-30" */
+    key: text("key").notNull(),
+    sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.chatId, t.key] })],
+);
 
 export type ScholarshipRow = typeof scholarships.$inferSelect;
 export type NewScholarshipRow = typeof scholarships.$inferInsert;

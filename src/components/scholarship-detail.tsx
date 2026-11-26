@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeftIcon, ArrowUpRightIcon, BellRingIcon } from "lucide-react";
+import { ArrowLeftIcon, ArrowUpRightIcon, BellRingIcon, SendIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ScholarshipBadges, ScholarshipBody } from "@/components/scholarship-body";
@@ -12,10 +12,20 @@ import { checkedOn, type Scholarship } from "@/data/scholarships";
 import { useNow } from "@/hooks/use-now";
 import { track } from "@/lib/analytics";
 import { scholarshipPath } from "@/lib/site";
+import { BOT_USERNAME } from "@/lib/telegram/bot";
 import { pickRelated } from "@/lib/related";
 import { countdownText, formatDate, getStatus } from "@/lib/status";
 
-export function ScholarshipDetail({ s, relatedPool }: { s: Scholarship; relatedPool: Scholarship[] }) {
+export function ScholarshipDetail({
+  s,
+  relatedPool,
+  telegram,
+}: {
+  s: Scholarship;
+  relatedPool: Scholarship[];
+  /** Show the Telegram button only once the bot is set up */
+  telegram: boolean;
+}) {
   const now = useNow();
   const status = getStatus(s, now);
   const related = pickRelated(s, relatedPool, now);
@@ -66,6 +76,17 @@ export function ScholarshipDetail({ s, relatedPool }: { s: Scholarship; relatedP
             We&apos;ll email you ahead of the deadline, plus the Monday closing-soon list.
           </p>
           <ReminderForm scholarshipId={s.id} scholarshipName={s.name} source="scholarship-page" className="mt-5" />
+          {telegram && (
+            <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 border-t pt-5">
+              <span className="text-sm text-muted-foreground">Prefer Telegram?</span>
+              <Button asChild variant="outline">
+                <a href={`https://t.me/${BOT_USERNAME}?start=${s.id}`} target="_blank" rel="noopener noreferrer">
+                  <SendIcon strokeWidth={1.75} />
+                  Get Telegram reminders
+                </a>
+              </Button>
+            </div>
+          )}
         </section>
       ) : null}
 

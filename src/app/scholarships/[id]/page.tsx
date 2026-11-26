@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { ScholarshipDetail } from "@/components/scholarship-detail";
 import { getRelatedPool, getScholarship, getScholarships } from "@/lib/scholarships";
 import { scholarshipPath } from "@/lib/site";
+import { telegramEnabled } from "@/lib/telegram/server";
 
 export async function generateStaticParams() {
   return (await getScholarships()).map((s) => ({ id: s.id }));
@@ -36,7 +37,7 @@ export default async function ScholarshipPage({ params }: { params: Promise<{ id
     <>
       <SiteHeader />
       <main className="flex-1">
-        <ScholarshipDetail s={s} relatedPool={relatedPool} />
+        <ScholarshipDetail s={s} relatedPool={relatedPool} telegram={telegramEnabled()} />
       </main>
       <SiteFooter />
     </>
