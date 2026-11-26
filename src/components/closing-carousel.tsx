@@ -1,6 +1,7 @@
 "use client";
 
-import { GraduationCapIcon, MapPinIcon } from "lucide-react";
+import { useState } from "react";
+import { GraduationCapIcon, MapPinIcon, PauseIcon, PlayIcon } from "lucide-react";
 
 import { scholarships, type Scholarship } from "@/data/scholarships";
 import { countdownText, getStatus, urgency } from "@/lib/status";
@@ -14,6 +15,7 @@ export function ClosingCarousel({
   now: Date;
   onSelect: (s: Scholarship) => void;
 }) {
+  const [paused, setPaused] = useState(false);
   // Everything still worth acting on, most urgent first.
   const items = [...scholarships]
     .filter((s) => getStatus(s, now) !== "closed")
@@ -28,16 +30,30 @@ export function ClosingCarousel({
             Closing soonest
           </h2>
         </div>
-        <p className="hidden max-w-xs text-right text-sm text-muted-foreground sm:block">
-          Hover to pause. Tap a card for the full breakdown.
-        </p>
+        <div className="flex items-center gap-3">
+          <p className="hidden max-w-xs text-right text-sm text-muted-foreground sm:block">
+            Hover to pause. Tap a card for the full breakdown.
+          </p>
+          <button
+            type="button"
+            onClick={() => setPaused((p) => !p)}
+            aria-pressed={paused}
+            aria-label={paused ? "Play scrolling cards" : "Pause scrolling cards"}
+            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-card text-muted-foreground shadow-[0_0_0_1px_var(--border)] outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
+          >
+            {paused ? <PlayIcon className="size-4" strokeWidth={1.75} /> : <PauseIcon className="size-4" strokeWidth={1.75} />}
+          </button>
+        </div>
       </div>
 
       <div
         className="group relative mt-8 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]"
         style={{ ["--marquee-duration" as string]: `${items.length * 7}s` }}
       >
-        <ul className="flex w-max animate-marquee gap-4 py-2 group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]">
+        <ul
+          className="flex w-max animate-marquee gap-4 py-2 group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]"
+          style={paused ? { animationPlayState: "paused" } : undefined}
+        >
           {[...items, ...items].map((s, i) => {
             const dup = i >= items.length;
             const status = getStatus(s, now);

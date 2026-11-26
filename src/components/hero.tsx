@@ -4,16 +4,15 @@ import { ArrowDownIcon, ShieldCheckIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { scholarships, VERIFIED_AT } from "@/data/scholarships";
-import { formatDate, getStatus } from "@/lib/status";
+import { formatDate, getStatus, isAcceptingNow } from "@/lib/status";
 
 export function Hero({ now }: { now: Date }) {
-  const statuses = scholarships.map((s) => getStatus(s, now));
-  const live = statuses.filter((s) => s === "open" || s === "closing" || s === "varies").length;
-  const closing = statuses.filter((s) => s === "closing").length;
+  const live = scholarships.filter((s) => isAcceptingNow(s, now)).length;
+  const closing = scholarships.filter((s) => getStatus(s, now) === "closing").length;
   const full = scholarships.filter((s) => s.funding === "Full").length;
 
   const stats = [
-    { value: live, label: "accepting applications" },
+    { value: live, label: "open right now" },
     { value: closing, label: "closing in 30 days" },
     { value: full, label: "fully funded" },
   ];

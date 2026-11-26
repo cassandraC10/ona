@@ -1,0 +1,19 @@
+<!doctype html>
+<!--
+  Netlify Forms detection file. Netlify scans this at deploy time so it knows
+  the "reminders" form exists. The real form lives in
+  src/components/reminder-form.tsx and posts here with fetch.
+  Field names must match exactly.
+-->
+<html>
+  <body>
+    <form name="reminders" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="reminders" />
+      <input name="bot-field" />
+      <input name="email" type="email" />
+      <input name="level" type="text" />
+      <input name="scholarship" type="text" />
+      <input name="source" type="text" />
+    </form>
+  </body>
+</html>

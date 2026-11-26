@@ -1,3 +1,5 @@
+import { batch2 } from "./batch-2";
+
 /**
  * Ọ̀nà — curated scholarship data (MVP: stored locally, 15 entries, 3 regions × 5).
  *
@@ -9,7 +11,7 @@
 
 export const VERIFIED_AT = "2026-11-26";
 
-export type Region = "UK" | "Europe" | "Rest of world";
+export type Region = "UK" | "Europe" | "Africa" | "Asia" | "North America" | "Multiple" | "Nigeria";
 export type Level = "Undergraduate" | "Master's" | "PhD";
 export type Funding = "Full" | "Partial";
 
@@ -43,9 +45,13 @@ export interface Scholarship {
   fields: string;
   openToNigerians: boolean;
   officialUrl: string;
+  /** Date this entry was last checked against the official page (defaults to VERIFIED_AT) */
+  checked?: string;
 }
 
-export const scholarships: Scholarship[] = [
+export const checkedOn = (s: Scholarship) => s.checked ?? VERIFIED_AT;
+
+const batch1: Scholarship[] = [
   // ───────────────────────────── UK ─────────────────────────────
   {
     id: "chevening",
@@ -396,7 +402,7 @@ export const scholarships: Scholarship[] = [
     id: "mastercard-foundation",
     name: "Mastercard Foundation Scholars Program",
     provider: "Mastercard Foundation + partner universities",
-    region: "Rest of world",
+    region: "Multiple",
     destination: "Africa, UK, North America",
     levels: ["Undergraduate", "Master's"],
     funding: "Full",
@@ -431,7 +437,7 @@ export const scholarships: Scholarship[] = [
     id: "turkiye-burslari",
     name: "Türkiye Scholarships (Türkiye Bursları)",
     provider: "Government of Türkiye (YTB)",
-    region: "Rest of world",
+    region: "Asia",
     destination: "Türkiye",
     levels: ["Undergraduate", "Master's", "PhD"],
     funding: "Full",
@@ -467,7 +473,7 @@ export const scholarships: Scholarship[] = [
     id: "gks-graduate",
     name: "Global Korea Scholarship (Graduate)",
     provider: "Government of Korea (NIIED)",
-    region: "Rest of world",
+    region: "Asia",
     destination: "South Korea",
     levels: ["Master's", "PhD"],
     funding: "Full",
@@ -502,7 +508,7 @@ export const scholarships: Scholarship[] = [
     id: "mext",
     name: "Japanese Government (MEXT) Scholarship",
     provider: "Government of Japan, via the Embassy of Japan in Nigeria",
-    region: "Rest of world",
+    region: "Asia",
     destination: "Japan",
     levels: ["Undergraduate", "Master's", "PhD"],
     funding: "Full",
@@ -535,7 +541,7 @@ export const scholarships: Scholarship[] = [
     id: "fulbright-ffsp-nigeria",
     name: "Fulbright Foreign Student Program (Nigeria)",
     provider: "U.S. Mission Nigeria",
-    region: "Rest of world",
+    region: "North America",
     destination: "United States",
     levels: ["PhD"],
     funding: "Full",
@@ -565,3 +571,7 @@ export const scholarships: Scholarship[] = [
     officialUrl: "https://foreign.fulbrightonline.org/",
   },
 ];
+
+export const scholarships: Scholarship[] = [...batch1, ...batch2];
+
+export const getScholarship = (id: string) => scholarships.find((s) => s.id === id);

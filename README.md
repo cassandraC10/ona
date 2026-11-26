@@ -21,6 +21,22 @@ npm run dev        # http://localhost:3000
 - **Live status:** computed from today's date (Closing soon ≤ 30 days / Open / Opening soon / Varies / Closed)
 - No auth, no apply flow, no dark mode (per the brief)
 
+## Public beta: setup you do once (about 10 minutes)
+
+1. **Turn on Netlify Forms.** Netlify → your site → *Forms* → **Enable form detection**, then redeploy. Sign-ups land under *Forms → reminders* (email, level, which scholarship, source). Turn on email notifications so you see each sign-up.
+   - The form posts to `/__forms.html` (required by Netlify's Next.js runtime). It only works on Netlify, not on `localhost`.
+2. **Analytics (free).** Create a free Umami Cloud account and add a website. Copy its *Website ID* into Netlify → *Site configuration → Environment variables* as `NEXT_PUBLIC_UMAMI_WEBSITE_ID`, then redeploy. Events tracked: `reminder-signup`, `official-link`, `share` (with channel).
+3. **Site URL (for share previews and the sitemap).** Optional: set `NEXT_PUBLIC_SITE_URL` (defaults to `https://ona-bot.netlify.app`). Change it when you buy a domain.
+4. **Google.** Add the site in Google Search Console and submit `/sitemap.xml`.
+
+## What's in the beta
+
+- 47 verified scholarships (batch 1 + `src/data/batch-2.ts`), across UK, Europe, Africa, Asia, North America, Nigeria and multi-country
+- A page per scholarship at `/scholarships/[id]`, with SEO metadata, a share image (`opengraph-image`), WhatsApp/X/copy-link sharing, a reminder sign-up and related scholarships
+- Countdowns use calendar days in Lagos time (fixes an off-by-one)
+- A pause button on the carousel for accessibility
+- `npm test` runs the status-logic tests (Node's built-in runner)
+
 ## Data
 
 `src/data/scholarships.ts` holds 15 scholarships, 5 each for UK / Europe / Rest of world. `VERIFIED_AT` stamps the date they were checked.

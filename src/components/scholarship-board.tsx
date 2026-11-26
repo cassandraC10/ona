@@ -19,10 +19,11 @@ import { StatusBadge } from "@/components/status-badge";
 import { scholarships, type Level, type Region, type Scholarship } from "@/data/scholarships";
 import { deadlineLine, getStatus, urgency, type Status } from "@/lib/status";
 import { cn } from "@/lib/utils";
+import { track } from "@/lib/analytics";
 
 const ALL = "all";
 const levels: Level[] = ["Undergraduate", "Master's", "PhD"];
-const regions: Region[] = ["UK", "Europe", "Rest of world"];
+const regions: Region[] = ["UK", "Europe", "Africa", "Asia", "North America", "Nigeria", "Multiple"];
 const statusFilters: { value: string; label: string; match: Status[] }[] = [
   { value: ALL, label: "Any status", match: [] },
   { value: "live", label: "Open now", match: ["closing", "open", "varies"] },
@@ -172,7 +173,7 @@ export function ScholarshipBoard({
                         st === "closed" && "text-muted-foreground",
                       )}
                     >
-                      <TableCell className="max-w-[340px] pl-6 pr-6 sm:pr-4">
+                      <TableCell className="max-w-[300px] pl-6 pr-6 sm:pr-4">
                         <p className="font-medium text-foreground">{s.name}</p>
                         <p className="mt-0.5 truncate text-[13px] text-muted-foreground">{s.summary}</p>
                         <div className="mt-2.5 flex flex-wrap items-center gap-2 sm:hidden">
@@ -182,7 +183,7 @@ export function ScholarshipBoard({
                           </span>
                         </div>
                       </TableCell>
-                      <TableCell className="hidden whitespace-nowrap md:table-cell">{s.destination}</TableCell>
+                      <TableCell className="hidden max-w-[170px] text-[13px] leading-snug md:table-cell">{s.destination}</TableCell>
                       <TableCell className="hidden lg:table-cell">
                         <div className="flex flex-wrap gap-1">
                           {s.levels.map((l) => (
@@ -208,7 +209,10 @@ export function ScholarshipBoard({
                           href={s.officialUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            track("official-link", { id: s.id, from: "board" });
+                          }}
                           onKeyDown={(e) => e.stopPropagation()}
                           aria-label={`Official page for ${s.name}`}
                           className="inline-flex size-10 items-center justify-center rounded-full text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring outline-none"

@@ -4,9 +4,17 @@ import { GeistMono } from "geist/font/mono";
 import "@fontsource-variable/fraunces";
 import "@fontsource/noto-serif/600.css";
 import "./globals.css";
+import { Analytics } from "@/components/analytics";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Ọ̀nà: funded scholarships for Nigerian & African students",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Ọ̀nà: funded scholarships for Nigerian & African students",
+    template: "%s | Ọ̀nà",
+  },
+  openGraph: { siteName: "Ọ̀nà", locale: "en_NG", type: "website" },
+  twitter: { card: "summary_large_image" },
   description:
     "Verified, fully funded scholarships open to Nigerian and African students, with real deadlines from official pages.",
 };
@@ -14,7 +22,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} h-full`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }

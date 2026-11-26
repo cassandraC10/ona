@@ -12,7 +12,7 @@ export function SiteFooter() {
         <p className="max-w-lg sm:text-right">
           Details come from each provider&apos;s official page and were checked on {formatDate(VERIFIED_AT)}.
           Deadlines change, so always confirm on the official page before you apply.{" "}
-          <a href="#top" className="text-foreground underline-offset-4 hover:underline">
+          <a href="#" className="text-foreground underline-offset-4 hover:underline">
             Back to top
           </a>
         </p>
