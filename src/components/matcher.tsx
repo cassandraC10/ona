@@ -35,6 +35,18 @@ import { getStatus } from "@/lib/status";
 import { cn } from "@/lib/utils";
 
 const TARGET_LEVELS: Level[] = ["Undergraduate", "Master's", "PhD"];
+const POPULAR_COUNTRIES: string[] = [
+  "United Kingdom",
+  "United States",
+  "Canada",
+  "Germany",
+  "Netherlands",
+  "France",
+  "Ireland",
+  "China",
+];
+/** Open matches shown before "Show all N". */
+const FIRST_MATCHES = 10;
 const WORK_YEARS = [
   { value: 0, label: "None" },
   { value: 1, label: "1 year" },
@@ -104,6 +116,14 @@ export function Matcher({ scholarships }: { scholarships: Scholarship[] }) {
     track("match", { level: answers.targetLevel, results: r.open.length, ai: false });
     requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ block: "start" }));
   };
+
+  // Popular destinations first; the rest behind "More countries". A country
+  // picked from the long list stays visible (and ticked) when it's folded away.
+  const [moreCountries, setMoreCountries] = useState(false);
+  const visibleCountries = moreCountries
+    ? [...POPULAR_COUNTRIES, ...TARGET_COUNTRIES.filter((c) => !POPULAR_COUNTRIES.includes(c))]
+    : [...POPULAR_COUNTRIES, ...answers.targetCountries.filter((c) => !POPULAR_COUNTRIES.includes(c))];
+  const hiddenCount = TARGET_COUNTRIES.length - visibleCountries.length;
 
   const toggleCountry = (c: string) =>
     set(
@@ -179,7 +199,7 @@ export function Matcher({ scholarships }: { scholarships: Scholarship[] }) {
               onChange={() => set("targetCountries", [])}
               label="Anywhere"
             />
-            {TARGET_COUNTRIES.map((c) => (
+            {visibleCountries.map((c) => (
               <Chip
                 key={c}
                 type="checkbox"
@@ -190,6 +210,18 @@ export function Matcher({ scholarships }: { scholarships: Scholarship[] }) {
               />
             ))}
           </div>
+          <button
+            type="button"
+            aria-expanded={moreCountries}
+            onClick={() => setMoreCountries((v) => !v)}
+            className="mt-2 flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:underline"
+          >
+            {moreCountries ? "Fewer countries" : `More countries (${hiddenCount})`}
+            <ChevronDownIcon
+              className={cn("size-4 transition-transform duration-150", moreCountries && "rotate-180")}
+              strokeWidth={2}
+            />
+          </button>
         </fieldset>
 
         <Button type="submit" size="lg" className="w-full sm:w-auto sm:self-start">
@@ -215,6 +247,7 @@ function Results({
   hasCountries: boolean;
 }) {
   const [showOutside, setShowOutside] = useState(false);
+  const [showAllOpen, setShowAllOpen] = useState(false);
   const { open, planAhead, outsideCountries, ruledOut } = result;
 
   return (
@@ -229,7 +262,12 @@ function Results({
         confirm on the official page.
       </p>
 
-      {open.length > 0 && <MatchList matches={open} now={now} />}
+      {open.length > 0 && <MatchList matches={showAllOpen ? open : open.slice(0, FIRST_MATCHES)} now={now} />}
+      {open.length > FIRST_MATCHES && !showAllOpen && (
+        <Button variant="outline" size="lg" className="mt-4 w-full tabular-nums" onClick={() => setShowAllOpen(true)}>
+          Show all {open.length}
+        </Button>
+      )}
 
       {hasCountries && outsideCountries.length > 0 && (
         <div className="mt-6">
