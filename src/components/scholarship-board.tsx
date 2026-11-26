@@ -17,6 +17,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/status-badge";
 import { scholarships, type Level, type Region, type Scholarship } from "@/data/scholarships";
+import { SUBJECTS, isAnyField, matchesSubject, type Subject } from "@/data/subjects";
 import { deadlineLine, getStatus, urgency, type Status } from "@/lib/status";
 import { cn } from "@/lib/utils";
 import { track } from "@/lib/analytics";
@@ -44,6 +45,7 @@ export function ScholarshipBoard({
   const [region, setRegion] = useState<string>(ALL);
   const [funding, setFunding] = useState<string>(ALL);
   const [status, setStatus] = useState<string>(ALL);
+  const [subject, setSubject] = useState<string>(ALL);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -58,18 +60,27 @@ export function ScholarshipBoard({
         if (region !== ALL && s.region !== region) return false;
         if (funding !== ALL && s.funding !== funding) return false;
         if (statusMatch.length && !statusMatch.includes(getStatus(s, now))) return false;
+        if (subject !== ALL && !matchesSubject(s.id, subject as Subject)) return false;
         return true;
       })
-      .sort((a, b) => urgency(a, now) - urgency(b, now));
-  }, [query, level, region, funding, status, now]);
+      // With a field chosen, show scholarships made for that field before "any subject" ones.
+      .sort((a, b) => {
+        if (subject !== ALL) {
+          const fieldRank = Number(isAnyField(a.id)) - Number(isAnyField(b.id));
+          if (fieldRank !== 0) return fieldRank;
+        }
+        return urgency(a, now) - urgency(b, now);
+      });
+  }, [query, level, region, funding, status, subject, now]);
 
-  const hasFilters = query || [level, region, funding, status].some((v) => v !== ALL);
+  const hasFilters = query || [level, region, funding, status, subject].some((v) => v !== ALL);
   const reset = () => {
     setQuery("");
     setLevel(ALL);
     setRegion(ALL);
     setFunding(ALL);
     setStatus(ALL);
+    setSubject(ALL);
   };
 
   return (
@@ -87,8 +98,8 @@ export function ScholarshipBoard({
           </p>
         </div>
 
-        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr]">
-          <label className="relative sm:col-span-2 lg:col-span-1">
+        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[1.5fr_repeat(5,1fr)]">
+          <label className="relative sm:col-span-2 lg:col-span-3 xl:col-span-1">
             <span className="sr-only">Search scholarships</span>
             <SearchIcon
               className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -97,10 +108,25 @@ export function ScholarshipBoard({
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search: Germany, public health, PhD…"
+              placeholder="Search: Germany, PhD, health…"
               className="pl-10"
             />
           </label>
+          <Select value={subject} onValueChange={setSubject}>
+            <SelectTrigger aria-label="Field of study">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectItem value={ALL}>Any field</SelectItem>
+                {SUBJECTS.map((f) => (
+                  <SelectItem key={f.value} value={f.value}>
+                    {f.label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
           <FilterSelect label="Level" value={level} onChange={setLevel} all="Any level" options={levels} />
           <FilterSelect label="Region" value={region} onChange={setRegion} all="Any region" options={regions} />
           <FilterSelect

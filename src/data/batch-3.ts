@@ -1,7 +1,7 @@
 import type { Scholarship } from "./scholarships";
 
 /**
- * Batch 3: added 26 Nov 2026 to take the beta past 60 entries. The rules are
+ * Batch 3: added 26 Nov 2026 to take the beta past 60 entries (62 with DIGICREA). The rules are
  * the same as batches 1 and 2. Dates come from the provider's own page where
  * it could be reached. Where the official page still shows last year's cycle,
  * the entry is marked "expected" and the note says so.
@@ -121,6 +121,26 @@ export const batch3: Scholarship[] = [
     fields: "Science master's: physics, chemistry, biology, maths, statistics, geography and more",
     openToNigerians: true,
     officialUrl: "https://wet.kuleuven.be/english/scienceatleuvenscholarship",
+  },
+
+  {
+    id: "erasmus-mundus-digicrea",
+    name: "DIGICREA Erasmus Mundus Master (Digital Creativity)",
+    provider: "DIGICREA consortium (Saint-Étienne, Silesia, Porto) + EU",
+    region: "Europe",
+    destination: "France, Poland, Portugal",
+    levels: ["Master's"],
+    funding: "Full",
+    deadline: "2027-02-17",
+    deadlineKind: "fixed",
+    deadlineNote: "The 2027–2029 call opened 16 Nov 2026 and closes 17 Feb 2027, 11pm French time. Online interviews are planned for late March.",
+    summary: "A two-year art-and-science master in digital creativity (sound, music, image, film, AI, VR) across three countries, with no tuition fees and a €1,400 monthly scholarship.",
+    covers: ["No tuition fees (for everyone admitted)", "€1,400 a month for 24 months (up to €33,600)", "Meant for travel, visa, settling in and living costs"],
+    eligibility: ["Bachelor's of at least 180 ECTS (or finishing before the start)", "English at B2 minimum (C1 recommended), or a degree taught in English", "A portfolio of 3–5 works from the last 5 years", "Not a previous Erasmus Mundus scholarship holder"],
+    howToApply: ["Choose a track: SOUND-MUSIC or IMAGE", "Apply on the eCandidat portal (not Études en France)", "Upload your portfolio as PDFs (5 MB max each). Applying for the programme also puts you up for the scholarship"],
+    fields: "Digital creativity: sound, music, image, film, graphics, AI and virtual reality",
+    openToNigerians: true,
+    officialUrl: "https://master-digicrea.univ-st-etienne.fr/en/join-digicrea/how-to-apply.html",
   },
 
   // ───────────── UK ─────────────

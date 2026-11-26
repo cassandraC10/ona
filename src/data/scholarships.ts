@@ -1,5 +1,5 @@
-import { batch2 } from "./batch-2";
-import { batch3 } from "./batch-3";
+import { batch2 } from "./batch-2.ts";
+import { batch3 } from "./batch-3.ts";
 
 /**
  * Ọ̀nà — curated scholarship data (public beta: stored locally, batches 1–3).

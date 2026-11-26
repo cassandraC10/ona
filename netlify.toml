@@ -1,6 +1,11 @@
 [build]
   command = "npm run build"
 
+# The Umami website ID is meant to be public (Next.js puts every NEXT_PUBLIC_
+# value in the browser bundle). Tell Netlify's secret scanner it's not a leak.
+[build.environment]
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_UMAMI_WEBSITE_ID"
+
 [[headers]]
   for = "/*"
   [headers.values]

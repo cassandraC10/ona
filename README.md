@@ -31,7 +31,7 @@ npm run dev        # http://localhost:3000
 
 ## What's in the beta
 
-- 61 verified scholarships (batch 1 + `src/data/batch-2.ts` + `src/data/batch-3.ts`), across UK, Europe, Africa, Asia, North America, Oceania, Nigeria and multi-country
+- 62 verified scholarships (batch 1 + `src/data/batch-2.ts` + `src/data/batch-3.ts`), across UK, Europe, Africa, Asia, North America, Oceania, Nigeria and multi-country, with a field-of-study filter (`src/data/subjects.ts`)
 - A page per scholarship at `/scholarships/[id]`, with SEO metadata, a share image (`opengraph-image`), WhatsApp/X/copy-link sharing, a reminder sign-up and related scholarships
 - Countdowns use calendar days in Lagos time (fixes an off-by-one)
 - A pause button on the carousel for accessibility
