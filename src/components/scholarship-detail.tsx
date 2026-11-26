@@ -5,6 +5,7 @@ import { ArrowLeftIcon, ArrowUpRightIcon, BellRingIcon, SendIcon } from "lucide-
 
 import { Button } from "@/components/ui/button";
 import { ScholarshipBadges, ScholarshipBody } from "@/components/scholarship-body";
+import { SaveButton } from "@/components/save-button";
 import { ShareButtons } from "@/components/share-buttons";
 import { ReminderForm } from "@/components/reminder-form";
 import { StatusBadge } from "@/components/status-badge";
@@ -20,11 +21,13 @@ export function ScholarshipDetail({
   s,
   relatedPool,
   telegram,
+  saveEnabled,
 }: {
   s: Scholarship;
   relatedPool: Scholarship[];
   /** Show the Telegram button only once the bot is set up */
   telegram: boolean;
+  saveEnabled: boolean;
 }) {
   const now = useNow();
   const status = getStatus(s, now);
@@ -60,6 +63,7 @@ export function ScholarshipDetail({
               <ArrowUpRightIcon strokeWidth={2} />
             </a>
           </Button>
+          <SaveButton scholarshipId={s.id} enabled={saveEnabled} />
           <ShareButtons s={s} />
         </div>
       </header>

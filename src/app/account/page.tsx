@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { AccountForm } from "@/components/account-form";
+import { AccountNav } from "@/components/account-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentUser, getProfile, isAdmin } from "@/lib/session";
@@ -15,9 +16,9 @@ export default function AccountPage() {
     <>
       <SiteHeader />
       <main className="flex-1">
-        <div className="mx-auto max-w-3xl px-5 pb-20 pt-10 sm:px-8 sm:pt-16">
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-primary">Your account</p>
-          <h1 className="mt-3 font-display text-[clamp(2rem,5vw,3rem)] font-medium leading-[1.05] tracking-[-0.02em]">
+        <div className="mx-auto max-w-3xl px-5 pb-20 pt-8 sm:px-8 sm:pt-12">
+          <AccountNav current="profile" />
+          <h1 className="mt-6 font-display text-[clamp(2rem,5vw,3rem)] font-medium leading-[1.05] tracking-[-0.02em]">
             Your profile
           </h1>
           <p className="mt-3 max-w-xl text-muted-foreground text-pretty">

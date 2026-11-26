@@ -229,6 +229,21 @@ export const profiles = pgTable("profiles", {
     .$onUpdate(() => new Date()),
 });
 
+/** A signed-in person's saved scholarships ("My list"). Deleted with the user. */
+export const savedScholarships = pgTable(
+  "saved_scholarships",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    scholarshipId: text("scholarship_id")
+      .notNull()
+      .references(() => scholarships.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.scholarshipId] })],
+);
+
 // ───────── Daily source check (flags only; never changes a scholarship) ─────────
 
 /** The last check of each official page. */

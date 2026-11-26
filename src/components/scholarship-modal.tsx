@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { ScholarshipBadges, ScholarshipBody } from "@/components/scholarship-body";
 import { checkedOn, type Scholarship } from "@/data/scholarships";
 import { formatDate } from "@/lib/status";
+import { SaveButton } from "@/components/save-button";
 import { scholarshipPath } from "@/lib/site";
 import { track } from "@/lib/analytics";
 
@@ -22,10 +23,12 @@ export function ScholarshipModal({
   scholarship,
   now,
   onOpenChange,
+  saveEnabled,
 }: {
   scholarship: Scholarship | null;
   now: Date;
   onOpenChange: (open: boolean) => void;
+  saveEnabled: boolean;
 }) {
   const s = scholarship;
   return (
@@ -49,6 +52,7 @@ export function ScholarshipModal({
                 Checked {formatDate(checkedOn(s))}. Always confirm on the official page.
               </p>
               <div className="flex flex-wrap gap-2">
+                <SaveButton scholarshipId={s.id} enabled={saveEnabled} />
                 <Button asChild variant="outline">
                   <Link href={scholarshipPath(s.id)}>
                     <ExpandIcon strokeWidth={1.75} />
