@@ -5,7 +5,7 @@ import { refresh, updateTag } from "next/cache";
 import { eq } from "drizzle-orm";
 
 import { db } from "@/db/client";
-import { scholarships } from "@/db/schema";
+import { scholarships, sourceFlags } from "@/db/schema";
 import { getScholarshipRow, requireAdmin } from "@/lib/admin/data";
 import { parseScholarshipForm } from "@/lib/admin/scholarship-form";
 import { SCHOLARSHIPS_TAG } from "@/lib/scholarships";
@@ -50,5 +50,12 @@ export async function markCheckedToday(id: string): Promise<void> {
   await requireAdmin();
   await db!.update(scholarships).set({ lastChecked: todayKey(new Date()) }).where(eq(scholarships.id, id));
   updateTag(SCHOLARSHIPS_TAG);
+  refresh();
+}
+
+/** "I've looked at this flag" (after fixing the scholarship, or if it's a false alarm). */
+export async function dismissFlag(id: number): Promise<void> {
+  await requireAdmin();
+  await db!.update(sourceFlags).set({ dismissedAt: new Date() }).where(eq(sourceFlags.id, id));
   refresh();
 }

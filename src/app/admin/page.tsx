@@ -4,9 +4,11 @@ import Link from "next/link";
 import { PlusIcon } from "lucide-react";
 
 import { AdminList } from "@/components/admin/admin-list";
+import { FlagsPanel } from "@/components/admin/flags-panel";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { listAllScholarships, requireAdmin } from "@/lib/admin/data";
+import { listOpenFlags } from "@/lib/source-check-server";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
 
@@ -27,7 +29,7 @@ export default function AdminPage({ searchParams }: { searchParams: Promise<{ sa
 
 async function AdminHome({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   await requireAdmin();
-  const [rows, { saved }] = await Promise.all([listAllScholarships(), searchParams]);
+  const [rows, flags, { saved }] = await Promise.all([listAllScholarships(), listOpenFlags(), searchParams]);
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -47,6 +49,9 @@ async function AdminHome({ searchParams }: { searchParams: Promise<{ saved?: str
           Saved <b>{saved}</b>. The public pages show the change now.
         </p>
       )}
+      <FlagsPanel
+        flags={flags.map((f) => ({ ...f, createdAt: f.createdAt.toISOString() }))}
+      />
       <AdminList rows={rows.map((r) => ({
         id: r.id,
         name: r.name,

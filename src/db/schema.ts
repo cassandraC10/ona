@@ -229,6 +229,38 @@ export const profiles = pgTable("profiles", {
     .$onUpdate(() => new Date()),
 });
 
+// ───────── Daily source check (flags only; never changes a scholarship) ─────────
+
+/** The last check of each official page. */
+export const sourceChecks = pgTable("source_checks", {
+  scholarshipId: text("scholarship_id")
+    .primaryKey()
+    .references(() => scholarships.id, { onDelete: "cascade" }),
+  checkedAt: timestamp("checked_at", { withTimezone: true }).notNull(),
+  httpStatus: integer("http_status"),
+  /** Dates found on the page last time (null until a page has been read) */
+  dates: text("dates").array(),
+  /** Failed checks in a row (blocked, timeout, server error) */
+  failCount: integer("fail_count").notNull().default(0),
+});
+
+/** Something for Skye to review in /admin. */
+export const sourceFlags = pgTable(
+  "source_flags",
+  {
+    id: serial("id").primaryKey(),
+    scholarshipId: text("scholarship_id")
+      .notNull()
+      .references(() => scholarships.id, { onDelete: "cascade" }),
+    /** "dates-changed" | "dead-link" | "unreachable" */
+    kind: text("kind").notNull(),
+    detail: text("detail").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    dismissedAt: timestamp("dismissed_at", { withTimezone: true }),
+  },
+  (t) => [index("source_flags_open_idx").on(t.dismissedAt)],
+);
+
 export type ScholarshipRow = typeof scholarships.$inferSelect;
 export type NewScholarshipRow = typeof scholarships.$inferInsert;
 export type ReminderSignupRow = typeof reminderSignups.$inferSelect;
