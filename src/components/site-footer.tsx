@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { getVerifiedAt } from "@/lib/scholarships";
 import { formatDate } from "@/lib/status";
 
@@ -13,6 +15,10 @@ export async function SiteFooter() {
         <p className="max-w-lg sm:text-right">
           Details come from each provider&apos;s official page and were checked on {formatDate(verifiedAt)}.
           Deadlines change, so always confirm on the official page before you apply.{" "}
+          <Link href="/privacy" className="text-foreground underline-offset-4 hover:underline">
+            Privacy
+          </Link>
+          {" · "}
           <a href="#" className="text-foreground underline-offset-4 hover:underline">
             Back to top
           </a>
